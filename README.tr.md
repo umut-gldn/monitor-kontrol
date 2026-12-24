@@ -29,7 +29,7 @@ Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini 
 
 ## İndir
 
-[MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) dosyasını indirip aç, kurulum yok. Eski sürümler [sürümler sayfasında](https://github.com/umut-gldn/monitor-kontrol/releases). Bu bir beta: şimdiye kadar tek bir gerçek monitörde denendi, seninkinde nasıl çalıştığını [bize yaz](https://github.com/umut-gldn/monitor-kontrol/issues).
+[MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) dosyasını indirip aç, kurulum yok. Eski sürümler [sürümler sayfasında](https://github.com/umut-gldn/monitor-kontrol/releases). Bu bir beta: şimdiye kadar Gigabyte G25F2, ASUS VG247Q1A ve Lenovo R25i-30 ile kullanıldı, seninkinde nasıl çalıştığını [bize yaz](https://github.com/umut-gldn/monitor-kontrol/issues).
 
 Program henüz imzalı değil, bu yüzden Windows ilk açılışta bilinmeyen yayıncı uyarısı verebilir.
 

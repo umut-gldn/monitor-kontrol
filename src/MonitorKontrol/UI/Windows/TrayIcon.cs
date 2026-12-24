@@ -52,12 +52,15 @@ namespace MonitorKontrol.UI.Windows
 
         private void OpenMenu()
         {
+            float windowScale = Theme.Scale;
             Theme.Scale = DisplayScaling.GetScale(Cursor.Position);
             var items = new List<PickerOption> { CreateItem(Texts.Open, OpenChosen) };
             foreach (var preset in BrightnessPreset.All)
                 items.Add(CreateItem($"{preset.Name} {settings.GetBrightness(preset)}", () => PresetChosen(preset)));
             items.Add(CreateItem(Texts.Exit, ExitChosen));
-            new OptionList(items).ShowAt(Cursor.Position);
+            var menu = new OptionList(items);
+            menu.FormClosed += (sender, e) => Theme.Scale = windowScale; // the main window may be on another screen
+            menu.ShowAt(Cursor.Position);
         }
 
         private static PickerOption CreateItem(string text, Action onChosen)

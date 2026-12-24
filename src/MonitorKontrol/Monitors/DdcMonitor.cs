@@ -18,13 +18,15 @@ namespace MonitorKontrol.Monitors
 
         private readonly IntPtr handle;
 
-        public DdcMonitor(IntPtr handle, string name, string deviceName)
+        public DdcMonitor(IntPtr handle, string id, string name, string deviceName)
         {
             this.handle = handle;
+            Id = id;
             Name = name;
             DeviceName = deviceName;
         }
 
+        public string Id { get; }
         public string Name { get; }
         public string DeviceName { get; }
 

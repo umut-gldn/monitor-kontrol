@@ -31,7 +31,7 @@ namespace MonitorKontrol.Monitors
             for (int i = 0; i < physical.Length; i++)
             {
                 string name = EdidNameReader.Read(deviceName, i) ?? physical[i].Description;
-                found.Add(new DdcMonitor(physical[i].Handle, name, deviceName));
+                found.Add(new DdcMonitor(physical[i].Handle, $"{deviceName}#{i}", name, deviceName));
             }
         }
 

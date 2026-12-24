@@ -181,27 +181,76 @@ namespace MonitorKontrol.Tests
         }
 
         [Test]
-        public void ALaptopScreenWithoutDdcIsSkipped()
+        public void ScreensThatCannotBeControlledAreNotListed()
         {
             var laptopScreen = new FakeDevice("Laptop");
             provider.Devices.Insert(0, laptopScreen);
+            provider.Devices.Add(second);
             Connect();
 
+            Assert.That(controller.Monitors.Select(monitor => monitor.Name), Is.EqualTo(new[] { "First", "Second" }));
             Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("First"));
             Assert.That(laptopScreen.ReadCount, Is.EqualTo(1), "should give up after brightness");
         }
 
         [Test]
-        public void ASilentMonitorTheUserPickedStaysSelected()
+        public void PickingFromTheListWorksWhenAScreenWasLeftOut()
         {
             provider.Devices.Insert(0, new FakeDevice("Laptop"));
+            provider.Devices.Add(second);
             Connect();
 
-            controller.SelectMonitor(0);
+            controller.SelectMonitor(1);
+            queue.RunAll();
+            controller.SetValue(VcpCode.Brightness, 30);
             queue.RunAll();
 
-            Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("Laptop"));
+            Assert.That(second.Writes, Is.EqualTo(new[] { "10=30" }));
+        }
+
+        [Test]
+        public void WithOnlyALaptopScreenTheUserIsToldNothingAnswers()
+        {
+            provider.Devices.Clear();
+            provider.Devices.Add(new FakeDevice("Laptop"));
+            Connect();
+
             Assert.That(controller.Status, Is.EqualTo(ConnectionStatus.NotResponding));
+            Assert.That(controller.Monitors.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheMonitorTheUserPickedStaysSelectedWhileItWakesUp()
+        {
+            provider.Devices.Add(second);
+            Connect();
+            controller.SelectMonitor(1);
+            queue.RunAll();
+
+            second.IsAsleep = true;
+            Connect();
+            Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("Second"), "not the first one, which would change the wrong monitor");
+            Assert.That(controller.Status, Is.EqualTo(ConnectionStatus.NotResponding));
+
+            second.IsAsleep = false;
+            ui.LetTimePass();
+            queue.RunAll();
+            Assert.That(controller.Status, Is.EqualTo(ConnectionStatus.Ready));
+        }
+
+        [Test]
+        public void WhenThePickedMonitorIsUnpluggedTheOtherOneIsUsed()
+        {
+            provider.Devices.Add(second);
+            Connect();
+            controller.SelectMonitor(1);
+            queue.RunAll();
+
+            provider.Devices.Remove(second);
+            Connect();
+
+            Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("First"));
+            Assert.That(controller.Status, Is.EqualTo(ConnectionStatus.Ready));
         }
 
         [Test]

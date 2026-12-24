@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Globalization;
 
 namespace MonitorKontrol.Services
@@ -6,6 +7,8 @@ namespace MonitorKontrol.Services
     /// <summary>The user's saved choices.</summary>
     public sealed class AppSettings
     {
+        private const int NotSaved = int.MinValue;
+
         private readonly ISettingsStore store;
 
         public AppSettings(ISettingsStore store)
@@ -44,6 +47,21 @@ namespace MonitorKontrol.Services
         {
             get { return ReadFlag("TrayHintShown", false); }
             set { WriteFlag("TrayHintShown", value); }
+        }
+
+        /// <summary>Where the user left the window, or null if it was never moved.</summary>
+        public Point? WindowLocation
+        {
+            get
+            {
+                int left = store.Read("WindowLeft", NotSaved), top = store.Read("WindowTop", NotSaved);
+                return left == NotSaved || top == NotSaved ? (Point?)null : new Point(left, top);
+            }
+            set
+            {
+                store.Write("WindowLeft", value?.X ?? NotSaved);
+                store.Write("WindowTop", value?.Y ?? NotSaved);
+            }
         }
 
         public int GetBrightness(BrightnessPreset preset)

@@ -35,7 +35,7 @@ namespace MonitorKontrol.Tests
             var provider = new FakeMonitorProvider();
             provider.Devices.Add(device);
             var session = new MonitorSession(provider);
-            session.Connect(0, exactly: false);
+            session.Connect(null, exactly: false);
             var log = new MemoryLog();
             log.Write("an earlier error");
             return new ReportBuilder(session, log, "1.0").Build(device.Name);

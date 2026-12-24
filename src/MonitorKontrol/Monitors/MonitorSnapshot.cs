@@ -22,12 +22,14 @@ namespace MonitorKontrol.Monitors
 
     public sealed class MonitorInfo
     {
-        public MonitorInfo(string name, string deviceName)
+        public MonitorInfo(string id, string name, string deviceName)
         {
+            Id = id;
             Name = name;
             DeviceName = deviceName;
         }
 
+        public string Id { get; }
         public string Name { get; }
         public string DeviceName { get; }
     }

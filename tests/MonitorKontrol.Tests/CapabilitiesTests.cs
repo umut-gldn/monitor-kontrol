@@ -39,6 +39,20 @@ namespace MonitorKontrol.Tests
             Assert.That(capabilities.Lists(0xDF), Is.True, "reads on after the misplaced list");
         }
 
+        [Test]
+        public void ReadsWhatARealAsusVg247Q1ASends()
+        {
+            var capabilities = Capabilities.Parse("(prot(monitor)type(lcd)model(VG247Q1A)cmds(01 02 03 07 0C E3 F3)" +
+                "vcp(02 03 04 05 08 10 12 14(05 06 08 0B) 16 18 1A 52 60(0F 11 12) 62 8A AC AE B6 C6 C8 C9 CC( 01 02 03 31) D6(01 04 05) DF " +
+                "E0(00 01 02 03 04 05) E2(00 01) E2(00 01 02 03 04 05) E9(00 01) EF ) mswhql(1)mccs_ver(2.2)asset_eep(32)mpu_ver(01))");
+
+            Assert.That(capabilities.OptionsFor(VcpCode.InputSource), Is.EqualTo(new byte[] { 0x0F, 0x11, 0x12 }));
+            Assert.That(capabilities.OptionsFor(VcpCode.ColorPreset), Is.EqualTo(new byte[] { 0x05, 0x06, 0x08, 0x0B }));
+            Assert.That(capabilities.Lists(VcpCode.Volume), Is.True);
+            Assert.That(capabilities.Lists(VcpCode.Sharpness), Is.False);
+            Assert.That(capabilities.Lists(0xEF), Is.True, "reads on after the list that appears twice");
+        }
+
         [TestCase("")]
         [TestCase("(prot(monitor)type(LCD))")]
         [TestCase("(vcp(")]

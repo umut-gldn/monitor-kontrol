@@ -35,7 +35,7 @@ namespace MonitorKontrol.Monitors
 
         private MonitorSnapshot snapshot = MonitorSnapshot.Empty;
         private Capabilities capabilities = Capabilities.Unknown;
-        private int preferredIndex;
+        private string preferredId;
         private int retriesLeft = MaxRetries;
         private int changeCounter;
         private bool pickedByUser;
@@ -74,7 +74,7 @@ namespace MonitorKontrol.Monitors
 
         public void SelectMonitor(int index)
         {
-            preferredIndex = index;
+            preferredId = Monitors[index].Id;
             pickedByUser = true;
             Connect();
         }
@@ -173,17 +173,17 @@ namespace MonitorKontrol.Monitors
                 return;
             }
             connecting = true;
-            int index = preferredIndex;
+            string id = preferredId;
             bool exactly = pickedByUser;
-            queue.Run(() => ConnectOnQueue(index, exactly));
+            queue.Run(() => ConnectOnQueue(id, exactly));
         }
 
-        private void ConnectOnQueue(int index, bool exactly)
+        private void ConnectOnQueue(string id, bool exactly)
         {
             MonitorSnapshot found;
             try
             {
-                found = session.Connect(index, exactly);
+                found = session.Connect(id, exactly);
             }
             catch (Exception e)
             {
@@ -205,7 +205,7 @@ namespace MonitorKontrol.Monitors
             }
 
             snapshot = found;
-            preferredIndex = found.ActiveIndex;
+            preferredId = ActiveMonitor?.Id ?? preferredId;
             capabilities = Capabilities.Unknown;
             KnowsWhatIsSupported = false;
             Status = found.IsResponding ? ConnectionStatus.Ready : ConnectionStatus.NotResponding;
@@ -258,14 +258,14 @@ namespace MonitorKontrol.Monitors
 
         private void QueueWrite(byte code, int value)
         {
-            string target = ActiveMonitor.DeviceName;
+            string target = ActiveMonitor.Id;
             queue.RunLatest(code, () => WriteOnQueue(target, code, value));
         }
 
         private void WriteOnQueue(string target, byte code, int value)
         {
             // The queue may already be on another monitor while the screen still shows the previous one.
-            if (session.ActiveDeviceName != target) return;
+            if (session.ActiveId != target) return;
 
             bool written = session.Write(code, value);
             if (!written) log.Write($"Could not write {code:X2}={value}");

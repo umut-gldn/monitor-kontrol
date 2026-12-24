@@ -29,7 +29,7 @@ Change your monitor's brightness, contrast, volume, input and colors from Window
 
 ## Download
 
-Download [MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) and open it. There is nothing to install. Older versions are on the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases). This is a beta: it has been tested on one real monitor so far, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
+Download [MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) and open it. There is nothing to install. Older versions are on the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases). This is a beta: so far it has been used with a Gigabyte G25F2, an ASUS VG247Q1A and a Lenovo R25i-30, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
 
 The app isn't code-signed yet, so Windows may warn about an unknown publisher the first time.
 

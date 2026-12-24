@@ -21,6 +21,7 @@ namespace MonitorKontrol.UI.Windows
         private const int HeaderTop = 14;
         private const int HeaderHeight = 32;
         private const int HeaderGap = 8;
+        private const int DragAreaHeight = 52; // everything above the tabs
         private const int UndoRight = 296;
 
         private const int MouseReleaseCheckMs = 100;
@@ -36,7 +37,9 @@ namespace MonitorKontrol.UI.Windows
         private Control title;
         private IconButton undo;
         private IconButton close;
-        private Point openedAt;
+        private Point screenPoint; // a point on the screen the window is on
+        private Point? draggedFrom; // the mouse position in the window while it is being moved
+        private Point locationBeforeDrag;
         private int deactivatedAtTick;
         private bool isRebuildPending;
 
@@ -69,7 +72,7 @@ namespace MonitorKontrol.UI.Windows
         /// <summary>Opens the window or brings it to the front. It stays open until the user closes it.</summary>
         public void Open()
         {
-            openedAt = Cursor.Position;
+            if (!Visible) screenPoint = FindSavedLocation() ?? Cursor.Position;
             if (!Visible) editor.Forget(); // changes made with the shortcut before opening
             Build();
             Show();
@@ -106,6 +109,24 @@ namespace MonitorKontrol.UI.Windows
             deactivatedAtTick = Environment.TickCount;
         }
 
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Y < Theme.Px(DragAreaHeight)) StartDragging(e.Button);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            Drag();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            StopDragging();
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -133,6 +154,37 @@ namespace MonitorKontrol.UI.Windows
             foreach (var popup in OwnedForms) popup.Close();
         }
 
+        private void StartDragging(MouseButtons button)
+        {
+            if (button != MouseButtons.Left) return;
+            draggedFrom = PointToClient(Cursor.Position);
+            locationBeforeDrag = Location;
+        }
+
+        private void Drag()
+        {
+            if (draggedFrom is Point grip) Location = LocationFor(grip);
+        }
+
+        private static Point LocationFor(Point grip)
+        {
+            return new Point(Cursor.Position.X - grip.X, Cursor.Position.Y - grip.Y);
+        }
+
+        private void StopDragging()
+        {
+            if (!(draggedFrom is Point grip)) return;
+            draggedFrom = null;
+            var dropped = LocationFor(grip);
+            if (dropped == locationBeforeDrag) return; // only a click
+
+            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            screenPoint = WindowPlacement.KeepInside(area, Size, dropped);
+            Location = screenPoint;
+            services.Settings.WindowLocation = screenPoint;
+            if (FindScale(area) != Theme.Scale) Rebuild();
+        }
+
         private void Rebuild()
         {
             if (isRebuildPending) return;
@@ -154,20 +206,32 @@ namespace MonitorKontrol.UI.Windows
 
         private void Build()
         {
-            var area = Screen.FromPoint(openedAt).WorkingArea;
-            // Shrinks on small screens, so nothing ends up off screen.
-            Theme.Scale = Math.Min(DisplayScaling.GetScale(openedAt), area.Height / (float)(WindowHeight + 2 * ScreenMargin));
+            var area = Screen.FromPoint(screenPoint).WorkingArea;
+            Theme.Scale = FindScale(area);
 
             SuspendLayout();
             foreach (var control in Controls.Cast<Control>().ToList()) control.Dispose();
             BackColor = Theme.Colors.Window;
             ClientSize = new Size(Theme.Px(WindowWidth), Theme.Px(WindowHeight));
-            Location = new Point(area.Right - Width - Theme.Px(ScreenMargin), area.Bottom - Height - Theme.Px(ScreenMargin));
+            Location = FindSavedLocation() is Point saved
+                ? WindowPlacement.KeepInside(area, Size, saved)
+                : WindowPlacement.InCorner(area, Size, Theme.Px(ScreenMargin));
             BuildHeader();
             BuildPages();
             ApplyBorder();
             ResumeLayout();
             close.Focus(); // not a slider, so a stray key press changes nothing
+        }
+
+        /// <summary>The scale of the screen, or less on small screens so that nothing ends up off screen.</summary>
+        private float FindScale(Rectangle workArea)
+        {
+            return Math.Min(DisplayScaling.GetScale(screenPoint), workArea.Height / (float)(WindowHeight + 2 * ScreenMargin));
+        }
+
+        private Point? FindSavedLocation()
+        {
+            return WindowPlacement.FindSaved(services.Settings.WindowLocation, Screen.AllScreens.Select(screen => screen.WorkingArea));
         }
 
         private void BuildHeader()
@@ -183,7 +247,13 @@ namespace MonitorKontrol.UI.Windows
 
             string name = controller.ActiveMonitor?.Name ?? Texts.AppName;
             if (controller.Monitors.Count > 1) title = new TitlePicker(Texts.Monitor, name, MonitorOptions);
-            else title = new TextLine(name, Fonts.Title, Theme.Colors.Text);
+            else
+            {
+                title = new TextLine(name, Fonts.Title, Theme.Colors.Text);
+                title.MouseDown += (sender, e) => StartDragging(e.Button);
+                title.MouseMove += (sender, e) => Drag();
+                title.MouseUp += (sender, e) => StopDragging();
+            }
 
             Controls.Add(title);
             Controls.Add(undo);

@@ -45,6 +45,7 @@ namespace MonitorKontrol.Tests.Fakes
                 generation = device.Generation;
             }
 
+            public string Id => device.Name;
             public string Name => device.Name;
             public string DeviceName => @"\\.\" + device.Name;
             private bool Works => !isClosed && !device.IsAsleep && generation == device.Generation;

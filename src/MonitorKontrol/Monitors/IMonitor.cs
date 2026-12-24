@@ -8,6 +8,9 @@ namespace MonitorKontrol.Monitors
     /// </summary>
     public interface IMonitor : IDisposable
     {
+        /// <summary>Tells the monitors apart, and stays the same while they are plugged in.</summary>
+        string Id { get; }
+
         string Name { get; }
 
         /// <summary>Windows device name such as \\.\DISPLAY1, used to find the matching screen.</summary>
