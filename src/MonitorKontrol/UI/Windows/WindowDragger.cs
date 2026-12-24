@@ -19,12 +19,12 @@ namespace MonitorKontrol.UI.Windows
         /// <summary>The window was moved and let go at this location.</summary>
         public event Action<Point> Dropped = delegate { };
 
-        /// <param name="handleHeight">Only the part above this height moves the window. In pixels.</param>
-        public void DragWith(Control control, Func<int> handleHeight = null)
+        /// <param name="isHandle">Says which points of the control move the window. All of them if left out.</param>
+        public void DragWith(Control control, Func<Point, bool> isHandle = null)
         {
             control.MouseDown += (sender, e) =>
             {
-                if (e.Button == MouseButtons.Left && (handleHeight == null || e.Y < handleHeight())) Start();
+                if (e.Button == MouseButtons.Left && (isHandle == null || isHandle(e.Location))) Start();
             };
             control.MouseMove += (sender, e) =>
             {

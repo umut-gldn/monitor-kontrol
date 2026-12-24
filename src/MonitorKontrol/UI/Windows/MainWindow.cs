@@ -15,7 +15,6 @@ namespace MonitorKontrol.UI.Windows
     {
         private const int WindowWidth = 340;
         private const int WindowHeight = 422;
-        private const int CompactHeight = 60;
         private const int ScreenMargin = 12;
         private const int ContentLeft = 16;
         private const int ContentRight = 324;
@@ -40,7 +39,7 @@ namespace MonitorKontrol.UI.Windows
         private PageKind selectedPage;
         private Control title;
         private IconButton undo;
-        private IconButton close;
+        private Control firstFocus;
         private Point screenPoint; // a point on the screen the window is on
         private int deactivatedAtTick;
         private bool isRebuildPending;
@@ -55,7 +54,7 @@ namespace MonitorKontrol.UI.Windows
             Icon = icon;
             KeyPreview = true;
             dragger = new WindowDragger(this);
-            dragger.DragWith(this, () => Theme.Px(DragAreaHeight));
+            dragger.DragWith(this, point => point.Y < Theme.Px(DragAreaHeight));
             dragger.Dropped += OnDropped;
 
             controller.LayoutChanged += Rebuild;
@@ -87,7 +86,7 @@ namespace MonitorKontrol.UI.Windows
             TopMost = true; // brings it to the front even when another program is active
             TopMost = services.Settings.IsCompact; // the small window stays above the others
             Activate();
-            close.Focus();
+            firstFocus.Focus();
             controller.Refresh();
         }
 
@@ -155,10 +154,19 @@ namespace MonitorKontrol.UI.Windows
 
         private void SetCompact(bool compact)
         {
-            if (FindSavedLocation() == null) services.Settings.WindowLocation = Location; // so it doesn't jump to the corner
+            // The right edge stays in place, so the mouse stays near the button that changes the size back.
+            var location = FindSavedLocation() ?? Location;
+            int left = location.X + SizeFor(!compact).Width - SizeFor(compact).Width;
+            services.Settings.WindowLocation = new Point(Math.Max(Screen.FromPoint(location).WorkingArea.Left, left), location.Y);
             services.Settings.IsCompact = compact;
             TopMost = compact;
             Rebuild();
+        }
+
+        private static Size SizeFor(bool compact)
+        {
+            var size = compact ? CompactPage.WindowSize : new Size(WindowWidth, WindowHeight);
+            return new Size(Theme.Px(size.Width), Theme.Px(size.Height));
         }
 
         private void Rebuild()
@@ -187,8 +195,8 @@ namespace MonitorKontrol.UI.Windows
 
             SuspendLayout();
             foreach (var control in Controls.Cast<Control>().ToList()) control.Dispose();
-            BackColor = Theme.Colors.Window;
-            ClientSize = new Size(Theme.Px(WindowWidth), Theme.Px(services.Settings.IsCompact ? CompactHeight : WindowHeight));
+            BackColor = services.Settings.IsCompact ? Theme.Colors.BrightnessRest : Theme.Colors.Window;
+            ClientSize = SizeFor(services.Settings.IsCompact);
             Location = FindSavedLocation() is Point saved
                 ? WindowPlacement.KeepInside(area, Size, saved)
                 : WindowPlacement.InCorner(area, Size, Theme.Px(ScreenMargin));
@@ -196,7 +204,7 @@ namespace MonitorKontrol.UI.Windows
             else BuildFull();
             ApplyBorder();
             ResumeLayout();
-            close.Focus(); // not a slider, so a stray key press changes nothing
+            firstFocus.Focus();
         }
 
         /// <summary>The scale of the screen, or less on small screens so that nothing ends up off screen.</summary>
@@ -220,28 +228,12 @@ namespace MonitorKontrol.UI.Windows
         {
             undo = null;
             var page = new CompactPage(controller, editor);
-            dragger.DragWith(page);
-            dragger.DragWith(page.Grip);
+            page.Bar.ExpandClicked += () => SetCompact(false);
+            page.Bar.CloseClicked += CloseByUser;
+            dragger.DragWith(page.Bar, page.Bar.IsHandle);
             pages = new Page[] { page };
-            AddWindowButtons(Icons.Expand, Texts.Expand, () => SetCompact(false));
+            firstFocus = page.Bar;
             Controls.Add(page);
-        }
-
-        /// <summary>Adds the close button and the button that changes the window's size.</summary>
-        private void AddWindowButtons(IconPainter sizeIcon, string sizeName, Action changeSize)
-        {
-            close = new IconButton(Icons.Close, Texts.CloseHint) { IsQuiet = true };
-            close.Place(new Rectangle(ContentRight - 24, HeaderTop, HeaderHeight, HeaderHeight), Point.Empty);
-            close.Click += (sender, e) => CloseByUser();
-
-            var size = new IconButton(sizeIcon, sizeName) { IsQuiet = true };
-            size.Place(new Rectangle(SizeButtonLeft, HeaderTop, HeaderHeight, HeaderHeight), Point.Empty);
-            size.Click += (sender, e) => changeSize();
-            hints.RemoveAll();
-            hints.SetToolTip(size, sizeName);
-
-            Controls.Add(size);
-            Controls.Add(close);
         }
 
         private void BuildHeader()
@@ -261,7 +253,19 @@ namespace MonitorKontrol.UI.Windows
 
             Controls.Add(title);
             Controls.Add(undo);
-            AddWindowButtons(Icons.Shrink, Texts.Shrink, () => SetCompact(true));
+
+            var shrink = new IconButton(Icons.Shrink, Texts.Shrink) { IsQuiet = true };
+            shrink.Place(new Rectangle(SizeButtonLeft, HeaderTop, HeaderHeight, HeaderHeight), Point.Empty);
+            shrink.Click += (sender, e) => SetCompact(true);
+            hints.RemoveAll();
+            hints.SetToolTip(shrink, Texts.Shrink);
+            Controls.Add(shrink);
+
+            var close = new IconButton(Icons.Close, Texts.CloseHint) { IsQuiet = true };
+            close.Place(new Rectangle(ContentRight - 24, HeaderTop, HeaderHeight, HeaderHeight), Point.Empty);
+            close.Click += (sender, e) => CloseByUser();
+            Controls.Add(close);
+            firstFocus = close; // not a slider, so a stray key press changes nothing
             UpdateHeader();
         }
 

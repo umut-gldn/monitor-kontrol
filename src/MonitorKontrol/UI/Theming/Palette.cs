@@ -21,6 +21,8 @@ namespace MonitorKontrol.UI.Theming
             SwitchOutline = Hex(0x7F8896),
             Disabled = Hex(0x636B77),
             Brightness = Hex(0xFFC53D),
+            BrightnessRest = Hex(0x3A3F48),
+            OnBrightness = Hex(0x17191D),
             Error = Hex(0xFF9187),
             Popup = Hex(0x2A2E35),
             PopupBorder = Hex(0x4A505B),
@@ -48,6 +50,8 @@ namespace MonitorKontrol.UI.Theming
             SwitchOutline = Hex(0x767E8B),
             Disabled = Hex(0x949BA6),
             Brightness = Hex(0xFFB800),
+            BrightnessRest = Hex(0xE0E3E9),
+            OnBrightness = Hex(0x16181D),
             Error = Hex(0xB3261E),
             Popup = Hex(0xFFFFFF),
             PopupBorder = Hex(0xCDD2DA),
@@ -80,8 +84,14 @@ namespace MonitorKontrol.UI.Theming
         public Color SwitchOutline { get; private set; }
         public Color Disabled { get; private set; }
 
-        /// <summary>Only for the brightness slider and the brightness toast.</summary>
+        /// <summary>Only for the brightness slider, the small window and the brightness toast.</summary>
         public Color Brightness { get; private set; }
+
+        /// <summary>The part of the small window that isn't filled.</summary>
+        public Color BrightnessRest { get; private set; }
+
+        /// <summary>Text and icons on the brightness color.</summary>
+        public Color OnBrightness { get; private set; }
 
         public Color Error { get; private set; }
         public Color Popup { get; private set; }

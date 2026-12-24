@@ -88,6 +88,7 @@ namespace MonitorKontrol.Services
         public static readonly LocalizedText Cancel = new LocalizedText("Vazgeç", "Cancel");
         public static readonly LocalizedText Undo = new LocalizedText("Geri al", "Undo");
         public static readonly LocalizedText Shrink = new LocalizedText("Küçült: yalnızca parlaklık", "Shrink to brightness only");
+        public static readonly LocalizedText MoveHint = new LocalizedText("Taşımak için basılı tut", "Hold to move");
         public static readonly LocalizedText Expand = new LocalizedText("Tüm ayarları göster", "Show all settings");
         public static readonly LocalizedText Increase = new LocalizedText("Parlaklığı artır", "Increase brightness");
         public static readonly LocalizedText Decrease = new LocalizedText("Parlaklığı azalt", "Decrease brightness");

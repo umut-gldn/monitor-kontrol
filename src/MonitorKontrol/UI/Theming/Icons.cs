@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 
 namespace MonitorKontrol.UI.Theming
@@ -8,6 +9,7 @@ namespace MonitorKontrol.UI.Theming
     internal static class Icons
     {
         public const int Size = 12;
+        public const int SunSize = 16;
 
         private const float Thickness = 1.5f;
 
@@ -64,6 +66,21 @@ namespace MonitorKontrol.UI.Theming
             Shapes.Lines(graphics, color, origin, Thickness, new PointF(10.5f, 1.5f), new PointF(6.8f, 5.2f));
             Shapes.Lines(graphics, color, origin, Thickness, new PointF(5, 10.5f), new PointF(1.5f, 10.5f), new PointF(1.5f, 7));
             Shapes.Lines(graphics, color, origin, Thickness, new PointF(1.5f, 10.5f), new PointF(5.2f, 6.8f));
+        }
+
+        /// <summary>A larger icon: SunSize units wide.</summary>
+        public static void Sun(Graphics graphics, Color color, PointF origin)
+        {
+            const int rayCount = 8;
+            const float center = SunSize / 2f, radius = 3.4f, rayStart = 5.6f, rayEnd = 7;
+            float unit = Theme.Scale;
+            using (var brush = new SolidBrush(color))
+                graphics.FillEllipse(brush, origin.X + (center - radius) * unit, origin.Y + (center - radius) * unit, 2 * radius * unit, 2 * radius * unit);
+            for (int i = 0; i < rayCount; i++)
+            {
+                float x = (float)Math.Cos(2 * Math.PI * i / rayCount), y = (float)Math.Sin(2 * Math.PI * i / rayCount);
+                Shapes.Lines(graphics, color, origin, Thickness, new PointF(center + rayStart * x, center + rayStart * y), new PointF(center + rayEnd * x, center + rayEnd * y));
+            }
         }
 
         /// <summary>A larger icon: 20 units wide.</summary>

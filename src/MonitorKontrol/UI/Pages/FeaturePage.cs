@@ -25,12 +25,6 @@ namespace MonitorKontrol.UI.Pages
             Editor = editor;
         }
 
-        protected FeaturePage(PageKind kind, string title, MonitorController controller, MonitorEditor editor, Rectangle area) : base(kind, title, area)
-        {
-            Controller = controller;
-            Editor = editor;
-        }
-
         protected MonitorController Controller { get; }
         protected MonitorEditor Editor { get; }
 
@@ -52,7 +46,7 @@ namespace MonitorKontrol.UI.Pages
             return value.Current;
         }
 
-        protected Slider CreateSlider(MonitorFeature feature, SliderStyle style, bool showsMarker = true)
+        protected Slider CreateSlider(MonitorFeature feature, SliderStyle style)
         {
             Controller.TryGetValue(feature.Code, out var known);
             var slider = new Slider(feature.Label, known.Maximum, style);
@@ -60,7 +54,7 @@ namespace MonitorKontrol.UI.Pages
             KeepUpdated(() =>
             {
                 slider.Value = ValueOf(feature);
-                if (showsMarker) slider.Marker = Editor.PreviousValueOf(feature);
+                slider.Marker = Editor.PreviousValueOf(feature);
             });
             return slider;
         }
