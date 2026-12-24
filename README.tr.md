@@ -1,14 +1,22 @@
+<div align="center">
+
+<img src="docs/icon/icon.svg" alt="" width="96">
+
 # Monitör Kontrol
-
-[English](README.md)
-
-[![Build](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml/badge.svg)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
-
-[![Windows için indir](https://img.shields.io/badge/Windows_i%C3%A7in_indir-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
 
 Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini monitörün tuşlarına uzanmadan Windows'tan değiştir.
 
+[![Windows için indir](https://img.shields.io/badge/Windows_i%C3%A7in_indir-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
+
+[![Sürüm](https://img.shields.io/github/v/release/umut-gldn/monitor-kontrol?label=s%C3%BCr%C3%BCm&color=3A3F48&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/releases/latest)
+[![Testler](https://img.shields.io/github/actions/workflow/status/umut-gldn/monitor-kontrol/build.yml?branch=main&label=testler&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
+[![MIT lisansı](https://img.shields.io/badge/lisans-MIT-3A3F48?style=flat-square&labelColor=23262C)](LICENSE)
+
+[English](README.md)
+
 <img src="docs/screenshot.tr.png" alt="Monitör Kontrol" width="340">
+
+</div>
 
 - Tek küçük `.exe`, kurulum yok
 - **Ctrl+Alt+PgUp / PgDn** ile her programın içindeyken parlaklık değişir (başka tuşlar da seçebilirsin)

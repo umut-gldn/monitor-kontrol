@@ -1,14 +1,22 @@
+<div align="center">
+
+<img src="docs/icon/icon.svg" alt="" width="96">
+
 # Monitor Control
-
-[Türkçe](README.tr.md)
-
-[![Build](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml/badge.svg)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
-
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
 
 Change your monitor's brightness, contrast, volume, input and colors from Windows, without reaching for the buttons on the monitor.
 
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
+
+[![Version](https://img.shields.io/github/v/release/umut-gldn/monitor-kontrol?label=version&color=3A3F48&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/releases/latest)
+[![Tests](https://img.shields.io/github/actions/workflow/status/umut-gldn/monitor-kontrol/build.yml?branch=main&label=tests&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-3A3F48?style=flat-square&labelColor=23262C)](LICENSE)
+
+[Türkçe](README.tr.md)
+
 <img src="docs/screenshot.png" alt="Monitor Control" width="340">
+
+</div>
 
 - One small `.exe`, nothing to install
 - **Ctrl+Alt+PgUp / PgDn** changes the brightness from any program (you can pick other keys)
