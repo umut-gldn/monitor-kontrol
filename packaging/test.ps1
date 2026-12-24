@@ -32,10 +32,13 @@ $found = Get-Content $result -Raw
 $found
 if ($found.Trim() -ne "package=True before=False on=True off=False") { throw "Start with Windows doesn't work in the package." }
 
+# Windows keeps the files of a packaged app in its own place, or in the usual one if the folder is there already.
+Remove-Item "$env:LOCALAPPDATA/MonitorKontrol" -Recurse -ErrorAction Ignore
 Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!App"
 Start-Sleep 10
 if (-not (Get-Process MonitorKontrol -ErrorAction Ignore)) { throw "The packaged app isn't running." }
-$log = Get-ChildItem "$env:LOCALAPPDATA/Packages/$($package.PackageFamilyName)" -Recurse -Filter log.txt | Get-Content
+$log = Get-ChildItem "$env:LOCALAPPDATA/Packages/$($package.PackageFamilyName)", "$env:LOCALAPPDATA/MonitorKontrol" -Recurse -Filter log.txt -ErrorAction Ignore |
+    ForEach-Object { $_.FullName; Get-Content $_.FullName }
 $log
 if (-not ($log -match "Store")) { throw "The app doesn't know it comes from the Store." }
 if ($log -match "Stopped by an error|Window error|Could not read monitors|Background job failed") { throw "The log has errors." }
