@@ -12,7 +12,7 @@ Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini 
 [![Testler](https://img.shields.io/github/actions/workflow/status/umut-gldn/monitor-kontrol/build.yml?branch=main&label=testler&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
 [![MIT lisansı](https://img.shields.io/badge/lisans-MIT-3A3F48?style=flat-square&labelColor=23262C)](LICENSE)
 
-[English](README.md)
+[Web sitesi](https://umut-gldn.github.io/monitor-kontrol/) · [English](README.md)
 
 <img src="docs/screenshot.tr.png" alt="Monitör Kontrol" width="340">
 

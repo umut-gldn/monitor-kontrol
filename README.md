@@ -12,7 +12,7 @@ Change your monitor's brightness, contrast, volume, input and colors from Window
 [![Tests](https://img.shields.io/github/actions/workflow/status/umut-gldn/monitor-kontrol/build.yml?branch=main&label=tests&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-3A3F48?style=flat-square&labelColor=23262C)](LICENSE)
 
-[Türkçe](README.tr.md)
+[Website](https://umut-gldn.github.io/monitor-kontrol/en/) · [Türkçe](README.tr.md)
 
 <img src="docs/screenshot.png" alt="Monitor Control" width="340">
 
