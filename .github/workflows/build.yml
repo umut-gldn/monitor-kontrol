@@ -46,7 +46,7 @@ jobs:
       # Signed proof that this exact file was built here, from this source code.
       - name: Attest where the file was built
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: publish/MonitorKontrol.exe
 
