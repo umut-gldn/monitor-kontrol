@@ -9,14 +9,14 @@ namespace MonitorKontrol.Tests.Fakes
     internal sealed class ManualWorkQueue : IWorkQueue
     {
         private readonly Queue<Action> jobs = new Queue<Action>();
-        private readonly Dictionary<byte, Action> updates = new Dictionary<byte, Action>();
+        private readonly Dictionary<string, Action> updates = new Dictionary<string, Action>();
 
         public void Run(Action job)
         {
             jobs.Enqueue(job);
         }
 
-        public void RunLatest(byte key, Action job)
+        public void RunLatest(string key, Action job)
         {
             updates[key] = job;
         }

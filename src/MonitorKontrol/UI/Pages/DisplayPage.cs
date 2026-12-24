@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Windows.Forms;
 using MonitorKontrol.Monitors;
 using MonitorKontrol.Services;
@@ -11,6 +13,9 @@ namespace MonitorKontrol.UI.Pages
     internal sealed class DisplayPage : FeaturePage
     {
         private const int ButtonStep = 5;
+        private const int HeadingTop = 114;
+        private const int HeadingHeight = 22;
+        private const int HeadingRight = 208;
 
         // Further right than on the color page, because "Monitor volume" is long.
         private const int SliderLeft = 126;
@@ -26,7 +31,11 @@ namespace MonitorKontrol.UI.Pages
         {
             this.settings = settings;
             this.editPresets = editPresets;
-            if (controller.IsSupported(brightness)) AddBrightness();
+            if (controller.IsSupported(brightness))
+            {
+                AddBrightness();
+                if (controller.OtherBrightness.Count > 0) AddSharing();
+            }
             foreach (var feature in FeatureCatalog.In(FeatureGroup.Display))
                 if (feature != brightness && feature != input && controller.IsSupported(feature))
                     AddSliderRow(feature, Theme.Colors.SecondaryText, SliderLeft);
@@ -45,7 +54,7 @@ namespace MonitorKontrol.UI.Pages
 
         private void AddBrightness()
         {
-            AddLine(new TextLine(brightness.Label, Fonts.Heading, Theme.Colors.Text), ContentLeft, 114, 170, 22);
+            AddLine(new TextLine(brightness.Label, Fonts.Heading, Theme.Colors.Text), ContentLeft, HeadingTop, HeadingRight - ContentLeft, HeadingHeight);
             AddStepButton(Icons.Minus, Texts.Decrease, 214, -ButtonStep);
             AddStepButton(Icons.Plus, Texts.Increase, 296, ButtonStep);
             var value = new TextLine("", Fonts.Value, Theme.Colors.Text, TextFormatFlags.HorizontalCenter);
@@ -62,6 +71,29 @@ namespace MonitorKontrol.UI.Pages
                 Add(CreatePresetButton(BrightnessPreset.All[i]), left, 200, right - left, 30);
             }
             NextTop = 246;
+        }
+
+        // Says next to the heading which monitors the slider changes.
+        private void AddSharing()
+        {
+            int labelWidth = (int)Math.Ceiling(TextLine.MeasureWidth(brightness.Label, Fonts.Heading) / Theme.Scale);
+            int left = ContentLeft + labelWidth + 6, width = HeadingRight - left;
+            string names = MonitorNames.Join(Controller.Monitors.Select(monitor => monitor.Name), text => TextLine.MeasureWidth(text, Fonts.Small) <= Theme.Px(width))
+                ?? string.Format(Texts.MonitorCount, Controller.Monitors.Count);
+            var sharedWith = new TextLine(names, Fonts.Small, Theme.Colors.SecondaryText) { Visible = settings.SharesBrightness };
+            AddLine(sharedWith, left, HeadingTop + 1, width, HeadingHeight);
+            sharedWith.BringToFront();
+
+            string label = Controller.Monitors.Count == 2 ? Texts.ShareBetweenTwo : string.Format(Texts.ShareBetweenAll, Controller.Monitors.Count);
+            var toggle = new ToggleSwitch(label, settings.SharesBrightness);
+            toggle.Toggled += isOn =>
+            {
+                settings.SharesBrightness = isOn;
+                Editor.SharesBrightness = isOn;
+                sharedWith.Visible = isOn;
+            };
+            Add(toggle, ContentLeft, NextTop - 4, ContentWidth, 32);
+            NextTop += 36;
         }
 
         private void AddStepButton(IconPainter icon, string name, int left, int step)

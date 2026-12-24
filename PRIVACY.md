@@ -2,13 +2,13 @@
 
 [Türkçe](#gizlilik-politikası)
 
-Last updated: December 24, 2026
+Last updated: December 25, 2026
 
 Monitor Control doesn't collect, send or share any data. It never goes online, and it has no account, ads or usage tracking.
 
 **What stays on your computer**
 
-- Your settings: language, theme, shortcut, saved brightness levels, the monitor you picked, and the size and place of the window
+- Your settings: language, theme, shortcut, saved brightness levels and their times, the monitor you picked, and the size and place of the window
 - A log with the app's version, your Windows version, the names of your monitors and any errors. It is deleted and started again when it reaches about 200 KB.
 
 **The report**
@@ -23,13 +23,13 @@ Open an issue in this repository.
 
 # Gizlilik politikası
 
-Son güncelleme: 24 Aralık 2026
+Son güncelleme: 25 Aralık 2026
 
 Monitör Kontrol hiçbir veri toplamaz, göndermez ve paylaşmaz. İnternete hiç bağlanmaz. Hesap, reklam ya da kullanım takibi yoktur.
 
 **Bilgisayarında kalanlar**
 
-- Ayarların: dil, tema, kısayol, kaydettiğin parlaklık seviyeleri, seçtiğin monitör, pencerenin boyu ve yeri
+- Ayarların: dil, tema, kısayol, kaydettiğin parlaklık seviyeleri ve saatleri, seçtiğin monitör, pencerenin boyu ve yeri
 - Programın sürümünü, Windows sürümünü, monitörlerinin adını ve hataları içeren bir kayıt dosyası. Yaklaşık 200 KB'a ulaşınca silinip baştan başlar.
 
 **Rapor**

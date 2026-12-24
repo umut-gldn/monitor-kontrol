@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 
 namespace MonitorKontrol.Services
@@ -9,7 +8,8 @@ namespace MonitorKontrol.Services
     {
         private readonly object gate = new object();
         private readonly Queue<Action> jobs = new Queue<Action>();
-        private readonly Dictionary<byte, Action> updates = new Dictionary<byte, Action>();
+        private readonly Dictionary<string, Action> updates = new Dictionary<string, Action>();
+        private readonly Queue<string> updateOrder = new Queue<string>();
         private readonly ILog log;
 
         public BackgroundWorkQueue(ILog log)
@@ -27,10 +27,11 @@ namespace MonitorKontrol.Services
             }
         }
 
-        public void RunLatest(byte key, Action job)
+        public void RunLatest(string key, Action job)
         {
             lock (gate)
             {
+                if (!updates.ContainsKey(key)) updateOrder.Enqueue(key);
                 updates[key] = job;
                 Monitor.Pulse(gate);
             }
@@ -59,9 +60,10 @@ namespace MonitorKontrol.Services
                 while (jobs.Count == 0 && updates.Count == 0) Monitor.Wait(gate);
                 if (updates.Count == 0) return jobs.Dequeue();
 
-                var next = updates.First();
-                updates.Remove(next.Key);
-                return next.Value;
+                string key = updateOrder.Dequeue();
+                var next = updates[key];
+                updates.Remove(key);
+                return next;
             }
         }
     }

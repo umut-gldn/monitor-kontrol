@@ -23,6 +23,9 @@ namespace MonitorKontrol
         private readonly IWorkQueue queue;
         private readonly MonitorController controller;
         private readonly MonitorEditor editor;
+        private readonly BrightnessSchedule schedule;
+        private readonly ScheduledBrightness scheduledBrightness;
+        private readonly IAutoStart autoStart = CreateAutoStart();
         private readonly ReportBuilder reportBuilder;
         private readonly HotkeyListener hotkeys;
         private readonly TrayIcon tray;
@@ -38,7 +41,9 @@ namespace MonitorKontrol
 
             var session = new MonitorSession(new DdcMonitorProvider());
             controller = new MonitorController(session, queue, ui, log, settings.MonitorId);
-            editor = new MonitorEditor(controller, () => Environment.TickCount);
+            editor = new MonitorEditor(controller, () => Environment.TickCount) { SharesBrightness = settings.SharesBrightness };
+            schedule = new BrightnessSchedule(settings, () => DateTime.Now);
+            scheduledBrightness = new ScheduledBrightness(schedule, settings, controller, editor, ui);
             reportBuilder = new ReportBuilder(session, log, Application.ProductVersion);
 
             hotkeys = new HotkeyListener(log);
@@ -52,13 +57,14 @@ namespace MonitorKontrol
             tray.PresetChosen += preset => ChangeBrightness(settings.GetBrightness(preset));
             tray.ExitChosen += ExitThread;
 
-            var pageServices = new SettingsPageServices(settings, hotkeys, CreateAutoStart(), EditPresets, ApplySettings, CreateReport);
+            var pageServices = new SettingsPageServices(settings, hotkeys, autoStart, EditPresets, ApplySettings, CreateReport);
             window = new MainWindow(controller, editor, pageServices, ui, AppIcon.Load(SystemInformation.IconSize));
             window.ClosedByUser += ShowTrayHintOnce;
 
             SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
             SystemEvents.UserPreferenceChanged += OnWindowsPreferenceChanged;
             controller.Connect();
+            scheduledBrightness.Start();
         }
 
         public void OpenWindow()
@@ -105,8 +111,9 @@ namespace MonitorKontrol
         {
             controller.TryGetValue(VcpCode.Brightness, out var brightness);
             int maximum = brightness.Maximum > 0 ? brightness.Maximum : DefaultMaximum;
-            var popup = new PresetsPopup(settings, maximum);
-            popup.Changed += window.RefreshPages;
+            var popup = new PresetsPopup(settings, schedule, autoStart, maximum);
+            popup.LevelChanged += window.RefreshPages;
+            popup.ScheduleChanged += scheduledBrightness.Check;
             popup.ShowNextTo(anchor, owner);
             return popup;
         }

@@ -40,6 +40,18 @@ jobs:
           if ($log -match "Stopped by an error|Window error|Could not read monitors|Background job failed") { throw "The log has errors." }
           Stop-Process $app
 
+      - name: Measure it next to the clock
+        shell: pwsh
+        run: |
+          $app = Start-Process publish/MonitorKontrol.exe -ArgumentList "--tray" -PassThru
+          Start-Sleep -Seconds 20
+          $app.Refresh(); $before = $app.TotalProcessorTime.TotalMilliseconds
+          Start-Sleep -Seconds 40
+          $app.Refresh()
+          "Memory: {0:N0} MB private, {1:N0} MB working set" -f ($app.PrivateMemorySize64 / 1MB), ($app.WorkingSet64 / 1MB)
+          "Processor time in 40 seconds: {0:N0} ms" -f ($app.TotalProcessorTime.TotalMilliseconds - $before)
+          Stop-Process $app
+
       - name: Make the Microsoft Store package
         shell: pwsh
         run: packaging/build.ps1 -App publish/MonitorKontrol.exe -Output store

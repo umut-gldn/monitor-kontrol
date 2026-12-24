@@ -31,12 +31,13 @@ namespace MonitorKontrol.Monitors
         private readonly IWorkQueue queue;
         private readonly IUiDispatcher ui;
         private readonly ILog log;
-        private readonly Dictionary<byte, int> lastUserChange = new Dictionary<byte, int>();
+        private readonly Dictionary<string, int> lastUserChange = new Dictionary<string, int>();
 
         private MonitorSnapshot snapshot = MonitorSnapshot.Empty;
         private Capabilities capabilities = Capabilities.Unknown;
         private string pickedId; // the user's choice, kept while that monitor is unplugged
         private string lastActiveId;
+        private string lastSummary;
         private int retriesLeft = MaxRetries;
         private int changeCounter;
         private bool connecting;
@@ -58,6 +59,9 @@ namespace MonitorKontrol.Monitors
 
         /// <summary>Only values changed: refresh the controls.</summary>
         public event Action ValuesChanged = delegate { };
+
+        /// <summary>A monitor didn't accept a change, for example because it is asleep.</summary>
+        public event Action WriteFailed = delegate { };
 
         public ConnectionStatus Status { get; private set; }
 
@@ -104,7 +108,8 @@ namespace MonitorKontrol.Monitors
             queue.Run(() =>
             {
                 var values = session.Read(codes);
-                ui.Post(() => ApplyRefresh(values, startedAt));
+                var others = session.ReadOtherBrightness();
+                ui.Post(() => ApplyRefresh(values, others, startedAt));
             });
         }
 
@@ -118,15 +123,34 @@ namespace MonitorKontrol.Monitors
             if (!TryGetValue(code, out var known)) return;
             value = Math.Max(0, Math.Min(known.Maximum, value));
             Store(code, known.WithCurrent(value));
-            QueueWrite(code, value);
+            QueueWrite(ActiveMonitor.Id, code, value);
             ValuesChanged();
+        }
+
+        /// <summary>The brightness of the monitors not in use, by monitor id.</summary>
+        public IDictionary<string, int> OtherBrightness => snapshot.OtherBrightness.ToDictionary(pair => pair.Key, pair => pair.Value.Current);
+
+        public void SetOtherBrightness(string monitorId, int value)
+        {
+            if (!snapshot.OtherBrightness.TryGetValue(monitorId, out var known)) return; // unplugged meanwhile
+            snapshot.OtherBrightness[monitorId] = known.WithCurrent(value);
+            MarkChanged(monitorId, VcpCode.Brightness);
+            QueueWrite(monitorId, VcpCode.Brightness, value);
+        }
+
+        /// <summary>Gives the other monitors the brightness of the one in use.</summary>
+        public void CopyBrightnessToOthers()
+        {
+            if (!TryGetValue(VcpCode.Brightness, out var source) || source.Maximum == 0) return;
+            foreach (var other in snapshot.OtherBrightness.ToList())
+                SetOtherBrightness(other.Key, (int)Math.Round((double)source.Current * other.Value.Maximum / source.Maximum));
         }
 
         public void SetOption(MonitorFeature feature, byte option)
         {
             if (!TryGetValue(feature.Code, out var known)) return;
             Store(feature.Code, known.WithCurrent(option)); // options are identifiers: the maximum does not apply
-            QueueWrite(feature.Code, option);
+            QueueWrite(ActiveMonitor.Id, feature.Code, option);
             ValuesChanged();
 
             // A color or picture preset makes the monitor change its other values too.
@@ -163,7 +187,22 @@ namespace MonitorKontrol.Monitors
         private void Store(byte code, VcpValue value)
         {
             snapshot.Values[code] = value;
-            lastUserChange[code] = ++changeCounter;
+            MarkChanged(ActiveMonitor.Id, code);
+        }
+
+        private void MarkChanged(string monitorId, byte code)
+        {
+            lastUserChange[KeyOf(monitorId, code)] = ++changeCounter;
+        }
+
+        private bool WasChangedAfter(int moment, string monitorId, byte code)
+        {
+            return lastUserChange.TryGetValue(KeyOf(monitorId, code), out int changedAt) && changedAt > moment;
+        }
+
+        private static string KeyOf(string monitorId, byte code)
+        {
+            return $"{code:X2} {monitorId}";
         }
 
         private void StartConnecting()
@@ -191,7 +230,9 @@ namespace MonitorKontrol.Monitors
                 log.Write("Could not read monitors: " + e);
                 found = MonitorSnapshot.Empty;
             }
-            log.Write($"Monitors: {string.Join(", ", found.Monitors.Select(m => m.Name))} | active: {found.ActiveIndex} | values read: {found.Values.Count}");
+            string summary = $"Monitors: {string.Join(", ", found.Monitors.Select(m => m.Name))} | active: {found.ActiveIndex} | values read: {found.Values.Count}";
+            if (summary != lastSummary) log.Write(summary); // a sleeping monitor is looked for many times
+            lastSummary = summary;
             ui.Post(() => FinishConnecting(found));
         }
 
@@ -242,7 +283,7 @@ namespace MonitorKontrol.Monitors
             });
         }
 
-        private void ApplyRefresh(IDictionary<byte, VcpValue> values, int startedAt)
+        private void ApplyRefresh(IDictionary<byte, VcpValue> values, IDictionary<string, VcpValue> others, int startedAt)
         {
             if (values.Count == 0)
             {
@@ -250,27 +291,27 @@ namespace MonitorKontrol.Monitors
                 return;
             }
             foreach (var pair in values)
-            {
-                bool changedMeanwhile = lastUserChange.TryGetValue(pair.Key, out int changedAt) && changedAt > startedAt;
-                if (!changedMeanwhile) snapshot.Values[pair.Key] = pair.Value;
-            }
+                if (!WasChangedAfter(startedAt, ActiveMonitor.Id, pair.Key)) snapshot.Values[pair.Key] = pair.Value;
+            foreach (var pair in others)
+                if (snapshot.OtherBrightness.ContainsKey(pair.Key) && !WasChangedAfter(startedAt, pair.Key, VcpCode.Brightness))
+                    snapshot.OtherBrightness[pair.Key] = pair.Value;
             ValuesChanged();
         }
 
-        private void QueueWrite(byte code, int value)
+        private void QueueWrite(string monitorId, byte code, int value)
         {
-            string target = ActiveMonitor.Id;
-            queue.RunLatest(code, () => WriteOnQueue(target, code, value));
+            queue.RunLatest(KeyOf(monitorId, code), () => WriteOnQueue(monitorId, code, value));
         }
 
-        private void WriteOnQueue(string target, byte code, int value)
+        private void WriteOnQueue(string monitorId, byte code, int value)
         {
-            // The queue may already be on another monitor while the screen still shows the previous one.
-            if (session.ActiveId != target) return;
-
-            if (session.Write(code, value)) return;
+            if (session.Write(monitorId, code, value)) return;
             log.Write($"Could not write {code:X2}={value}");
-            ui.Post(Connect); // finds out whether the monitor is gone, and shows its real values if it isn't
+            ui.Post(() =>
+            {
+                WriteFailed();
+                Connect(); // finds out whether the monitor is gone, and shows its real values if it isn't
+            });
         }
     }
 }

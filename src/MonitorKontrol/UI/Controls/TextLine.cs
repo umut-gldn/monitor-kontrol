@@ -23,6 +23,12 @@ namespace MonitorKontrol.UI.Controls
         /// <summary>true: continues on the next line. false: one line, shortened with "…" when it does not fit.</summary>
         public bool Wraps { get; set; }
 
+        /// <summary>The width in pixels on one line.</summary>
+        public static int MeasureWidth(string text, Font font)
+        {
+            return TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
+        }
+
         /// <summary>The height in pixels when wrapped to this width.</summary>
         public static int MeasureHeight(string text, Font font, int width)
         {

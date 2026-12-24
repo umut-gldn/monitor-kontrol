@@ -8,6 +8,7 @@ namespace MonitorKontrol.Services
     public sealed class AppSettings
     {
         private const int NotSaved = int.MinValue;
+        private const int MinutesPerDay = 24 * 60;
 
         private readonly ISettingsStore store;
 
@@ -50,6 +51,37 @@ namespace MonitorKontrol.Services
             set { store.WriteText("Monitor", value); }
         }
 
+        /// <summary>Brightness changes apply to all monitors.</summary>
+        public bool SharesBrightness
+        {
+            get { return ReadFlag("SharesBrightness", false); }
+            set { WriteFlag("SharesBrightness", value); }
+        }
+
+        /// <summary>The presets come on by themselves at their times.</summary>
+        public bool FollowsSchedule
+        {
+            get { return ReadFlag("Schedule", false); }
+            set { WriteFlag("Schedule", value); }
+        }
+
+        /// <summary>The setting name of the preset the schedule switched to last.</summary>
+        public string LastScheduledPreset
+        {
+            get { return store.ReadText("LastScheduledPreset"); }
+            set { store.WriteText("LastScheduledPreset", value); }
+        }
+
+        public DateTime LastScheduledAt
+        {
+            get
+            {
+                string saved = store.ReadText("LastScheduledAt");
+                return DateTime.TryParseExact(saved, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) ? time : DateTime.MinValue;
+            }
+            set { store.WriteText("LastScheduledAt", value.ToString("s", CultureInfo.InvariantCulture)); }
+        }
+
         /// <summary>The window only shows the brightness.</summary>
         public bool IsCompact
         {
@@ -86,6 +118,18 @@ namespace MonitorKontrol.Services
         public void SetBrightness(BrightnessPreset preset, int value)
         {
             store.Write(preset.SettingName, value);
+        }
+
+        /// <summary>The time of day the schedule switches to this preset.</summary>
+        public TimeSpan GetTime(BrightnessPreset preset)
+        {
+            int minutes = store.Read(preset.SettingName + "Time", (int)preset.DefaultTime.TotalMinutes);
+            return minutes >= 0 && minutes < MinutesPerDay ? TimeSpan.FromMinutes(minutes) : preset.DefaultTime;
+        }
+
+        public void SetTime(BrightnessPreset preset, TimeSpan time)
+        {
+            store.Write(preset.SettingName + "Time", (int)time.TotalMinutes);
         }
 
         private bool ReadFlag(string name, bool fallback)

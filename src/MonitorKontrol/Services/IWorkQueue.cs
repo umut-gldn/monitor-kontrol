@@ -9,8 +9,8 @@ namespace MonitorKontrol.Services
 
         /// <summary>
         /// Runs before ordinary jobs. A newer job with the same key replaces one still waiting, so dragging
-        /// a slider sends the latest value instead of every value along the way.
+        /// a slider sends the latest value instead of every value along the way. Different keys take turns.
         /// </summary>
-        void RunLatest(byte key, Action job);
+        void RunLatest(string key, Action job);
     }
 }

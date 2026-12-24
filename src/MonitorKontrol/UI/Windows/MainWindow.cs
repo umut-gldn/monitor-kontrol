@@ -15,7 +15,7 @@ namespace MonitorKontrol.UI.Windows
     {
         private const int WindowWidth = 340;
         private const int MinimumHeight = 392;
-        private const int MaximumHeight = 440; // with every setting and a note below them
+        private const int MaximumHeight = 460; // with every setting and a note below them
         private const int BottomPadding = 12;
         private const int BorderSpace = 3;
         private const int ScreenMargin = 12;

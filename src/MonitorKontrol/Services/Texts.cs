@@ -29,7 +29,20 @@ namespace MonitorKontrol.Services
             "Değerini değiştirmek için sağ tıkla",
             "Right-click to change its value");
 
+        public static readonly LocalizedText FollowSchedule = new LocalizedText("Saati gelince kendiliğinden geç", "Switch at these times");
+        public static readonly LocalizedText TimeOf = new LocalizedText("{0} saati", "{0} time");
+        public static readonly LocalizedText ScheduleNeedsStart = new LocalizedText(
+            "Bilgisayarı yeniden açınca da çalışması için Windows açılınca başlat'ı da aç.",
+            "To keep this working after a restart, also turn on Start with Windows.");
+
         public static readonly LocalizedText Monitor = new LocalizedText("Monitör", "Monitor");
+        public static readonly LocalizedText ShareBetweenTwo = new LocalizedText(
+            "Parlaklığı iki monitörde de değiştir",
+            "Change brightness on both monitors");
+        public static readonly LocalizedText ShareBetweenAll = new LocalizedText(
+            "Parlaklığı {0} monitörde de değiştir",
+            "Change brightness on all {0} monitors");
+        public static readonly LocalizedText MonitorCount = new LocalizedText("{0} monitör", "{0} monitors");
         public static readonly LocalizedText Searching = new LocalizedText("Monitör aranıyor…", "Looking for your monitor…");
         public static readonly LocalizedText NotResponding = new LocalizedText("Monitör cevap vermiyor", "Monitor isn't responding");
         public static readonly LocalizedText ExternalOnly = new LocalizedText(

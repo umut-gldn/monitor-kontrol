@@ -5,7 +5,7 @@ using MonitorKontrol.UI.Theming;
 
 namespace MonitorKontrol.UI.Windows
 {
-    /// <summary>A small window over the main one. Closes on Escape or a click elsewhere.</summary>
+    /// <summary>A small window over the main one. Closes on Escape or a click elsewhere. A popup can open another one.</summary>
     internal abstract class Popup : RoundedForm
     {
         private const int ToolWindowStyle = 0x00000080;
@@ -44,9 +44,15 @@ namespace MonitorKontrol.UI.Windows
         /// <summary>Opens below the anchor, or above it when there is no room below.</summary>
         protected void ShowNextTo(Form owner, Rectangle anchor, Size size)
         {
+            ShowOver(owner, AreaNextTo(anchor, size));
+        }
+
+        protected static Rectangle AreaNextTo(Rectangle anchor, Size size)
+        {
             int gap = Theme.Px(Gap), below = anchor.Bottom + gap, above = anchor.Top - gap - size.Height;
-            bool fitsBelow = below + size.Height <= Screen.FromRectangle(anchor).WorkingArea.Bottom;
-            ShowOver(owner, new Rectangle(new Point(anchor.Left, fitsBelow ? below : above), size));
+            var screen = Screen.FromRectangle(anchor).WorkingArea;
+            int top = below + size.Height <= screen.Bottom ? below : above;
+            return new Rectangle(WindowPlacement.KeepInside(screen, size, new Point(anchor.Left, top)), size);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
@@ -66,7 +72,16 @@ namespace MonitorKontrol.UI.Windows
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
-            if (!isClosing) Close();
+            if (isClosing || OwnedForms.Length > 0) return;
+            var parent = Owner as Popup;
+            Close();
+            parent?.BeginInvoke(new Action(parent.CloseUnlessInUse)); // when Windows has activated what was clicked
+        }
+
+        // The click that closed the popup opened by this one can be on this one, or outside both.
+        private void CloseUnlessInUse()
+        {
+            if (!isClosing && !IsDisposed && ActiveForm != this) Close();
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using MonitorKontrol.Services;
 using MonitorKontrol.Tests.Fakes;
@@ -29,6 +30,8 @@ namespace MonitorKontrol.Tests
             settings.IsCompact = true;
             settings.MonitorId = "DISPLAY#GBT2718";
             settings.SetBrightness(preset, 65);
+            settings.SetTime(preset, new TimeSpan(0, 30, 0));
+            settings.SharesBrightness = true;
 
             var afterRestart = new AppSettings(store);
 
@@ -38,6 +41,8 @@ namespace MonitorKontrol.Tests
             Assert.That(afterRestart.IsCompact, Is.True);
             Assert.That(afterRestart.MonitorId, Is.EqualTo("DISPLAY#GBT2718"));
             Assert.That(afterRestart.GetBrightness(preset), Is.EqualTo(65));
+            Assert.That(afterRestart.GetTime(preset), Is.EqualTo(new TimeSpan(0, 30, 0)));
+            Assert.That(afterRestart.SharesBrightness, Is.True);
         }
 
         [TestCase(-1)]

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Linq;
 using MonitorKontrol.Monitors;
 using MonitorKontrol.Services;
 using MonitorKontrol.UI.Controls;
@@ -25,7 +26,9 @@ namespace MonitorKontrol.UI.Pages
             if (controller.Status == ConnectionStatus.Searching) message = Texts.Searching;
             else if (!controller.IsSupported(brightness)) message = Texts.NotResponding;
 
-            string hint = controller.Monitors.Count > 1 ? $"{controller.ActiveMonitor.Name}\n{Texts.MoveHint}" : Texts.MoveHint;
+            // With several monitors, says which ones the bar changes.
+            string changed = editor.SharesBrightness ? string.Join(" + ", controller.Monitors.Select(monitor => monitor.Name)) : controller.ActiveMonitor?.Name;
+            string hint = controller.Monitors.Count > 1 ? $"{changed}\n{Texts.MoveHint}" : Texts.MoveHint;
             Bar = new BrightnessBar(known.Maximum, message, hint);
             Bar.ValueChangedByUser += (value, continuesDrag) => editor.SetValue(brightness, value, continuesDrag);
             Add(Bar, Area.Left, Area.Top, Area.Width, Area.Height);

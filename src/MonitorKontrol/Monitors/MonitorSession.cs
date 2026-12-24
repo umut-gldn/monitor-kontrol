@@ -21,8 +21,6 @@ namespace MonitorKontrol.Monitors
             this.provider = provider;
         }
 
-        public string ActiveId => active?.Id;
-
         /// <summary>
         /// Finds the monitors that can be controlled. Screens that do not answer, such as a laptop's own, are left out.
         /// </summary>
@@ -33,8 +31,9 @@ namespace MonitorKontrol.Monitors
         public MonitorSnapshot Connect(string preferredId, bool exactly)
         {
             Reopen();
-            var answering = monitors.Where(monitor => monitor.TryRead(VcpCode.Brightness, out _)).ToList();
-            var preferred = monitors.FirstOrDefault(monitor => monitor.Id == preferredId);
+            var brightness = ReadBrightness(monitors);
+            var answering = monitors.Where(monitor => brightness.ContainsKey(monitor.Id)).ToList();
+            var preferred = Find(preferredId);
             bool usePreferred = preferred != null && (exactly || answering.Contains(preferred));
             active = usePreferred ? preferred : answering.FirstOrDefault() ?? monitors.FirstOrDefault();
 
@@ -43,7 +42,8 @@ namespace MonitorKontrol.Monitors
             monitors = listed;
 
             var infos = listed.Select(monitor => new MonitorInfo(monitor.Id, monitor.Name, monitor.DeviceName)).ToList();
-            return new MonitorSnapshot(infos, Math.Max(0, listed.IndexOf(active)), Read(AllCodes));
+            if (active != null) brightness.Remove(active.Id);
+            return new MonitorSnapshot(infos, Math.Max(0, listed.IndexOf(active)), Read(AllCodes), brightness);
         }
 
         public IDictionary<byte, VcpValue> Read(IEnumerable<byte> codes)
@@ -58,21 +58,45 @@ namespace MonitorKontrol.Monitors
             return values;
         }
 
-        /// <summary>Sleep and resolution changes invalidate open connections, so a failed write reconnects and tries once more.</summary>
-        public bool Write(byte code, int value)
+        /// <returns>The brightness of the monitors not in use, by monitor id.</returns>
+        public IDictionary<string, VcpValue> ReadOtherBrightness()
         {
-            if (active == null) return false;
-            if (active.TryWrite(code, value)) return true;
+            return ReadBrightness(monitors.Where(monitor => monitor != active));
+        }
 
-            string id = active.Id;
+        /// <summary>Sleep and resolution changes invalidate open connections, so a failed write reconnects and tries once more.</summary>
+        public bool Write(string id, byte code, int value)
+        {
+            if (TryWrite(id, code, value)) return true;
+
+            string activeId = active?.Id;
             Reopen();
-            active = monitors.FirstOrDefault(monitor => monitor.Id == id);
-            return active != null && active.TryWrite(code, value);
+            active = Find(activeId);
+            return TryWrite(id, code, value);
         }
 
         public string ReadCapabilities()
         {
             return active?.ReadCapabilities() ?? "";
+        }
+
+        private bool TryWrite(string id, byte code, int value)
+        {
+            var monitor = Find(id);
+            return monitor != null && monitor.TryWrite(code, value);
+        }
+
+        private IMonitor Find(string id)
+        {
+            return monitors.FirstOrDefault(monitor => monitor.Id == id);
+        }
+
+        private static IDictionary<string, VcpValue> ReadBrightness(IEnumerable<IMonitor> from)
+        {
+            var found = new Dictionary<string, VcpValue>();
+            foreach (var monitor in from)
+                if (monitor.TryRead(VcpCode.Brightness, out var value)) found[monitor.Id] = value;
+            return found;
         }
 
         private void Reopen()
