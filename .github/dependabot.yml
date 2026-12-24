@@ -1,10 +1,20 @@
 version: 2
 updates:
+  # Only used by the tests, so new major versions are not worth the work.
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
+    groups:
+      test-packages:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
