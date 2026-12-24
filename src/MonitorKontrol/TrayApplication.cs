@@ -52,9 +52,7 @@ namespace MonitorKontrol
             tray.PresetChosen += preset => ChangeBrightness(settings.GetBrightness(preset));
             tray.ExitChosen += ExitThread;
 
-            var autoStart = new RegistryAutoStart();
-            autoStart.FollowMovedProgram();
-            var pageServices = new SettingsPageServices(settings, hotkeys, autoStart, EditPresets, ApplySettings, CreateReport);
+            var pageServices = new SettingsPageServices(settings, hotkeys, CreateAutoStart(), EditPresets, ApplySettings, CreateReport);
             window = new MainWindow(controller, editor, pageServices, ui, AppIcon.Load(SystemInformation.IconSize));
             window.ClosedByUser += ShowTrayHintOnce;
 
@@ -86,6 +84,14 @@ namespace MonitorKontrol
                 toast.Dispose();
             }
             base.Dispose(disposing);
+        }
+
+        private static IAutoStart CreateAutoStart()
+        {
+            if (StorePackage.IsCurrent) return new StoreAutoStart();
+            var autoStart = new RegistryAutoStart();
+            autoStart.FollowMovedProgram();
+            return autoStart;
         }
 
         private void ApplySettings()

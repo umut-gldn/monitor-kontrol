@@ -1,19 +1,25 @@
 # Microsoft Store listing: English
 
 **Name**
-Monitor Control
+Monitor Control Lite
+
+**Images**
+`screenshots/en-1.png` to `en-4.png`, and `logo-300.png` as the 1:1 app tile icon
+
+**Privacy policy**
+https://github.com/umut-gldn/monitor-kontrol/blob/main/PRIVACY.md
 
 **Short description**
 Change your monitor's brightness, contrast, volume and input from Windows, without reaching for its buttons.
 
 **Description**
-Tired of feeling for the tiny buttons behind your monitor? Monitor Control puts its settings in a small window on your desktop.
+Tired of feeling for the tiny buttons behind your monitor? Monitor Control Lite puts its settings in a small window on your desktop.
 
 Drag a slider to change brightness, contrast or volume. Switch between day, evening and night brightness in one click. Or press a shortcut and keep your eyes on your game, film or work.
 
 You need an external monitor that supports DDC/CI, connected directly to your graphics card. Most monitors do, but some have it turned off in their own menu. The app shows only the settings your monitor supports. It doesn't work with built-in laptop screens.
 
-Monitor Control is free and open source. It has no ads or accounts, and it never goes online.
+Monitor Control Lite is free and open source. It has no ads or accounts, and it never goes online.
 
 **Features**
 - Brightness, contrast and monitor volume sliders

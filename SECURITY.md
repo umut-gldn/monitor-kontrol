@@ -16,6 +16,8 @@ The latest release gets security fixes.
 - Writes a log to `%LOCALAPPDATA%\MonitorKontrol\log.txt`
 - Adds itself to `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`, only if you turn on **Start with Windows**
 
+In the Microsoft Store version, Windows keeps these files and settings in the app's own folder and removes them with the app. **Start with Windows** is listed under Startup apps there.
+
 It doesn't go online, start other programs or ask for administrator rights, and it includes no third-party code. [PrivacyTests.cs](tests/MonitorKontrol.Tests/PrivacyTests.cs) checks this in every build, and a build that breaks one of these promises isn't released.
 
 ## Check a download
@@ -51,6 +53,8 @@ Güvenlik düzeltmeleri en son sürüme yapılır.
 - Ayarlarını `HKEY_CURRENT_USER\Software\MonitorKontrol` altına kaydeder
 - `%LOCALAPPDATA%\MonitorKontrol\log.txt` dosyasına kayıt yazar
 - Yalnızca **Windows açılınca başlat**'ı açarsan kendini `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` altına ekler
+
+Microsoft Store sürümünde Windows bu dosya ve ayarları programın kendi klasöründe tutar, programla birlikte siler. **Windows açılınca başlat** orada Windows'un Başlangıç uygulamalarında görünür.
 
 İnternete bağlanmaz, başka program çalıştırmaz, yönetici izni istemez ve başkasının kodunu içermez. [PrivacyTests.cs](tests/MonitorKontrol.Tests/PrivacyTests.cs) bunu her derlemede kontrol eder. Bu sözlerden birini bozan sürüm yayınlanmaz.
 

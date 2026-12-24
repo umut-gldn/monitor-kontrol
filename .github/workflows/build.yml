@@ -40,6 +40,19 @@ jobs:
           if ($log -match "Stopped by an error|Window error|Could not read monitors|Background job failed") { throw "The log has errors." }
           Stop-Process $app
 
+      - name: Make the Microsoft Store package
+        shell: pwsh
+        run: packaging/build.ps1 -App publish/MonitorKontrol.exe -Output store
+
+      - name: Try the Store package
+        shell: powershell
+        run: packaging/test.ps1 -Layout store/layout
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MicrosoftStore
+          path: store/*.msix
+
       - name: Read the version
         id: version
         shell: pwsh

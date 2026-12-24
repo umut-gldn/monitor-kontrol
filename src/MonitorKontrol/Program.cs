@@ -20,7 +20,7 @@ namespace MonitorKontrol
 
             var log = new FileLog(FileLog.DefaultPath);
             LogUnhandledErrors(log);
-            log.Write($"Started {Application.ProductVersion} / {WindowsVersion.Describe()}");
+            log.Write($"Started {Application.ProductVersion} / {WindowsVersion.Describe()}{(StorePackage.IsCurrent ? " / Store" : "")}");
 
             DisplayScaling.Enable();
             Application.EnableVisualStyles();
@@ -29,7 +29,8 @@ namespace MonitorKontrol
             using (var app = new TrayApplication(log))
             {
                 instance.ListenForShowRequests(app.RequestOpenWindow);
-                if (!arguments.Contains(RegistryAutoStart.StartInTrayArgument)) app.OpenWindow();
+                bool startsInTray = arguments.Contains(RegistryAutoStart.StartInTrayArgument) || StorePackage.WasStartedByWindows();
+                if (!startsInTray) app.OpenWindow();
                 Application.Run(app);
             }
         }
