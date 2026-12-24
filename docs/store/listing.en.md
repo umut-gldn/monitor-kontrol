@@ -19,6 +19,7 @@ Monitor Control is free and open source. It has no ads or accounts, and it never
 - Brightness, contrast and monitor volume sliders
 - Night, evening and day brightness in one click, with the levels you choose
 - Undo for every change
+- A small window with only the brightness, which stays above your other windows
 - Light and dark theme
 - Keyboard shortcut that works in any program
 - Input, color temperature, sharpness and RGB, if your monitor supports them

@@ -26,16 +26,22 @@ namespace MonitorKontrol.UI.Pages
         private const int PickerGap = 8;
 
         // Leaves the window's border free and has room for focus rings.
-        private static readonly Rectangle PageArea = new Rectangle(8, 97, 324, 322);
+        private static readonly Rectangle AreaUnderTabs = new Rectangle(8, 97, 324, 322);
 
         private readonly ToolTip hints = new ToolTip();
+        private readonly Rectangle area;
 
-        protected Page(PageKind kind, string title)
+        protected Page(PageKind kind, string title) : this(kind, title, AreaUnderTabs)
         {
+        }
+
+        protected Page(PageKind kind, string title, Rectangle area)
+        {
+            this.area = area;
             Kind = kind;
             Title = title;
             BackColor = Theme.Colors.Window;
-            Bounds = FlatControl.ToPixels(PageArea, Point.Empty);
+            Bounds = FlatControl.ToPixels(area, Point.Empty);
         }
 
         public PageKind Kind { get; }
@@ -50,13 +56,13 @@ namespace MonitorKontrol.UI.Pages
 
         protected void Add(FlatControl control, int left, int top, int width, int height)
         {
-            control.Place(new Rectangle(left, top, width, height), PageArea.Location);
+            control.Place(new Rectangle(left, top, width, height), area.Location);
             Controls.Add(control);
         }
 
         protected void AddLine(Control line, int left, int top, int width, int height)
         {
-            line.Bounds = FlatControl.ToPixels(new Rectangle(left, top, width, height), PageArea.Location);
+            line.Bounds = FlatControl.ToPixels(new Rectangle(left, top, width, height), area.Location);
             Controls.Add(line);
         }
 

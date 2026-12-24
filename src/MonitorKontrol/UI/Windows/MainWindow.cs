@@ -15,6 +15,7 @@ namespace MonitorKontrol.UI.Windows
     {
         private const int WindowWidth = 340;
         private const int WindowHeight = 422;
+        private const int CompactHeight = 60;
         private const int ScreenMargin = 12;
         private const int ContentLeft = 16;
         private const int ContentRight = 324;
@@ -22,7 +23,8 @@ namespace MonitorKontrol.UI.Windows
         private const int HeaderHeight = 32;
         private const int HeaderGap = 8;
         private const int DragAreaHeight = 52; // everything above the tabs
-        private const int UndoRight = 296;
+        private const int SizeButtonLeft = 260;
+        private const int UndoRight = 252;
 
         private const int MouseReleaseCheckMs = 100;
         private const int TrayClickMs = 300;
@@ -31,6 +33,8 @@ namespace MonitorKontrol.UI.Windows
         private readonly MonitorEditor editor;
         private readonly SettingsPageServices services;
         private readonly IUiDispatcher ui;
+        private readonly WindowDragger dragger;
+        private readonly ToolTip hints = new ToolTip();
 
         private IList<Page> pages = new Page[0];
         private PageKind selectedPage;
@@ -38,8 +42,6 @@ namespace MonitorKontrol.UI.Windows
         private IconButton undo;
         private IconButton close;
         private Point screenPoint; // a point on the screen the window is on
-        private Point? draggedFrom; // the mouse position in the window while it is being moved
-        private Point locationBeforeDrag;
         private int deactivatedAtTick;
         private bool isRebuildPending;
 
@@ -52,6 +54,9 @@ namespace MonitorKontrol.UI.Windows
             Text = Texts.AppName;
             Icon = icon;
             KeyPreview = true;
+            dragger = new WindowDragger(this);
+            dragger.DragWith(this, () => Theme.Px(DragAreaHeight));
+            dragger.Dropped += OnDropped;
 
             controller.LayoutChanged += Rebuild;
             controller.ValuesChanged += RefreshPages;
@@ -77,7 +82,7 @@ namespace MonitorKontrol.UI.Windows
             Build();
             Show();
             TopMost = true; // brings it to the front even when another program is active
-            TopMost = false;
+            TopMost = services.Settings.IsCompact; // the small window stays above the others
             Activate();
             close.Focus();
             controller.Refresh();
@@ -109,24 +114,6 @@ namespace MonitorKontrol.UI.Windows
             deactivatedAtTick = Environment.TickCount;
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            base.OnMouseDown(e);
-            if (e.Y < Theme.Px(DragAreaHeight)) StartDragging(e.Button);
-        }
-
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
-            base.OnMouseMove(e);
-            Drag();
-        }
-
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
-            base.OnMouseUp(e);
-            StopDragging();
-        }
-
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -154,35 +141,21 @@ namespace MonitorKontrol.UI.Windows
             foreach (var popup in OwnedForms) popup.Close();
         }
 
-        private void StartDragging(MouseButtons button)
+        private void OnDropped(Point location)
         {
-            if (button != MouseButtons.Left) return;
-            draggedFrom = PointToClient(Cursor.Position);
-            locationBeforeDrag = Location;
-        }
-
-        private void Drag()
-        {
-            if (draggedFrom is Point grip) Location = LocationFor(grip);
-        }
-
-        private static Point LocationFor(Point grip)
-        {
-            return new Point(Cursor.Position.X - grip.X, Cursor.Position.Y - grip.Y);
-        }
-
-        private void StopDragging()
-        {
-            if (!(draggedFrom is Point grip)) return;
-            draggedFrom = null;
-            var dropped = LocationFor(grip);
-            if (dropped == locationBeforeDrag) return; // only a click
-
             var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-            screenPoint = WindowPlacement.KeepInside(area, Size, dropped);
+            screenPoint = WindowPlacement.KeepInside(area, Size, location);
             Location = screenPoint;
             services.Settings.WindowLocation = screenPoint;
             if (FindScale(area) != Theme.Scale) Rebuild();
+        }
+
+        private void SetCompact(bool compact)
+        {
+            if (FindSavedLocation() == null) services.Settings.WindowLocation = Location; // so it doesn't jump to the corner
+            services.Settings.IsCompact = compact;
+            TopMost = compact;
+            Rebuild();
         }
 
         private void Rebuild()
@@ -212,12 +185,12 @@ namespace MonitorKontrol.UI.Windows
             SuspendLayout();
             foreach (var control in Controls.Cast<Control>().ToList()) control.Dispose();
             BackColor = Theme.Colors.Window;
-            ClientSize = new Size(Theme.Px(WindowWidth), Theme.Px(WindowHeight));
+            ClientSize = new Size(Theme.Px(WindowWidth), Theme.Px(services.Settings.IsCompact ? CompactHeight : WindowHeight));
             Location = FindSavedLocation() is Point saved
                 ? WindowPlacement.KeepInside(area, Size, saved)
                 : WindowPlacement.InCorner(area, Size, Theme.Px(ScreenMargin));
-            BuildHeader();
-            BuildPages();
+            if (services.Settings.IsCompact) BuildCompact();
+            else BuildFull();
             ApplyBorder();
             ResumeLayout();
             close.Focus(); // not a slider, so a stray key press changes nothing
@@ -234,12 +207,42 @@ namespace MonitorKontrol.UI.Windows
             return WindowPlacement.FindSaved(services.Settings.WindowLocation, Screen.AllScreens.Select(screen => screen.WorkingArea));
         }
 
-        private void BuildHeader()
+        private void BuildFull()
+        {
+            BuildHeader();
+            BuildPages();
+        }
+
+        private void BuildCompact()
+        {
+            undo = null;
+            var page = new CompactPage(controller, editor);
+            dragger.DragWith(page);
+            dragger.DragWith(page.Grip);
+            pages = new Page[] { page };
+            AddWindowButtons(Icons.Expand, Texts.Expand, () => SetCompact(false));
+            Controls.Add(page);
+        }
+
+        /// <summary>Adds the close button and the button that changes the window's size.</summary>
+        private void AddWindowButtons(IconPainter sizeIcon, string sizeName, Action changeSize)
         {
             close = new IconButton(Icons.Close, Texts.CloseHint) { IsQuiet = true };
             close.Place(new Rectangle(ContentRight - 24, HeaderTop, HeaderHeight, HeaderHeight), Point.Empty);
             close.Click += (sender, e) => CloseByUser();
 
+            var size = new IconButton(sizeIcon, sizeName) { IsQuiet = true };
+            size.Place(new Rectangle(SizeButtonLeft, HeaderTop, HeaderHeight, HeaderHeight), Point.Empty);
+            size.Click += (sender, e) => changeSize();
+            hints.RemoveAll();
+            hints.SetToolTip(size, sizeName);
+
+            Controls.Add(size);
+            Controls.Add(close);
+        }
+
+        private void BuildHeader()
+        {
             undo = new IconButton(Icons.Undo, Texts.Undo) { Text = Texts.Undo };
             int undoWidth = undo.PreferredBodyWidth;
             undo.Place(new Rectangle(UndoRight - undoWidth, HeaderTop, undoWidth, HeaderHeight), Point.Empty);
@@ -250,23 +253,21 @@ namespace MonitorKontrol.UI.Windows
             else
             {
                 title = new TextLine(name, Fonts.Title, Theme.Colors.Text);
-                title.MouseDown += (sender, e) => StartDragging(e.Button);
-                title.MouseMove += (sender, e) => Drag();
-                title.MouseUp += (sender, e) => StopDragging();
+                dragger.DragWith(title);
             }
 
             Controls.Add(title);
             Controls.Add(undo);
-            Controls.Add(close);
+            AddWindowButtons(Icons.Shrink, Texts.Shrink, () => SetCompact(true));
             UpdateHeader();
         }
 
         private void UpdateHeader()
         {
-            if (undo == null) return; // not opened yet
+            if (undo == null) return; // not opened yet, or small
             undo.Visible = editor.CanUndo;
 
-            int right = editor.CanUndo ? UndoRight - undo.PreferredBodyWidth : ContentRight - 24;
+            int right = editor.CanUndo ? UndoRight - undo.PreferredBodyWidth : SizeButtonLeft;
             int available = right - HeaderGap - ContentLeft;
             if (title is TitlePicker picker)
                 picker.Place(new Rectangle(ContentLeft, HeaderTop, Math.Min(available, picker.PreferredBodyWidth), HeaderHeight), Point.Empty);

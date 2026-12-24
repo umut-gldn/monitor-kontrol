@@ -26,6 +26,7 @@ namespace MonitorKontrol.Tests
             settings.Shortcut = shortcut;
             settings.UseTurkish = false;
             settings.Theme = ThemeChoice.Dark;
+            settings.IsCompact = true;
             settings.SetBrightness(preset, 65);
 
             var afterRestart = new AppSettings(store);
@@ -33,6 +34,7 @@ namespace MonitorKontrol.Tests
             Assert.That(afterRestart.Shortcut, Is.SameAs(shortcut));
             Assert.That(afterRestart.UseTurkish, Is.False);
             Assert.That(afterRestart.Theme, Is.EqualTo(ThemeChoice.Dark));
+            Assert.That(afterRestart.IsCompact, Is.True);
             Assert.That(afterRestart.GetBrightness(preset), Is.EqualTo(65));
         }
 

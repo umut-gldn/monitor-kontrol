@@ -22,6 +22,7 @@ Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini 
 - **Ctrl+Alt+PgUp / PgDn** ile her programın içindeyken parlaklık değişir (başka tuşlar da seçebilirsin)
 - Gece, Akşam ve Gündüz parlaklığı tek tıkla, değerlerini sen seçersin
 - Her değişiklik geri alınabilir, kaydırıcılar yanlışlıkla oynamaz
+- Yalnızca parlaklığı gösteren, diğer pencerelerin üstünde kalan küçük pencere
 - Açık ve koyu tema
 - Farklı ölçekli birden fazla monitör
 - Türkçe ve İngilizce
@@ -50,7 +51,7 @@ Sözümüze güvenmen gerekmiyor, hepsini kendin kontrol edebilirsin:
 ## Gerekenler
 
 - Windows 10 sürüm 1607 veya üstü
-- DDC/CI destekleyen ve doğrudan ekran kartına bağlı bir monitör. Çoğu monitör destekler ama bazılarında kendi menüsünden kapalı gelir.
+- DDC/CI destekleyen ve doğrudan ekran kartına bağlı harici bir monitör. Program laptopun kendi ekranında çalışmaz. Çoğu monitör destekler ama bazılarında kendi menüsünden kapalı gelir.
 
 Program yalnızca monitörünün desteklediğini bildirdiği ayarları gösterir.
 

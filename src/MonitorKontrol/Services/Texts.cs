@@ -32,6 +32,9 @@ namespace MonitorKontrol.Services
         public static readonly LocalizedText Monitor = new LocalizedText("Monitör", "Monitor");
         public static readonly LocalizedText Searching = new LocalizedText("Monitör aranıyor…", "Looking for your monitor…");
         public static readonly LocalizedText NotResponding = new LocalizedText("Monitör cevap vermiyor", "Monitor isn't responding");
+        public static readonly LocalizedText ExternalOnly = new LocalizedText(
+            "Bu program harici monitörler içindir, laptopun kendi ekranında çalışmaz.",
+            "This app is for external monitors. It doesn't work with a laptop's own screen.");
         public static readonly LocalizedText CheckDdc = new LocalizedText(
             "Monitör menüsünde DDC/CI açık mı bak.",
             "Check that DDC/CI is on in the monitor's menu.");
@@ -84,6 +87,8 @@ namespace MonitorKontrol.Services
         public static readonly LocalizedText Change = new LocalizedText("Değiştir", "Change");
         public static readonly LocalizedText Cancel = new LocalizedText("Vazgeç", "Cancel");
         public static readonly LocalizedText Undo = new LocalizedText("Geri al", "Undo");
+        public static readonly LocalizedText Shrink = new LocalizedText("Küçült: yalnızca parlaklık", "Shrink to brightness only");
+        public static readonly LocalizedText Expand = new LocalizedText("Tüm ayarları göster", "Show all settings");
         public static readonly LocalizedText Increase = new LocalizedText("Parlaklığı artır", "Increase brightness");
         public static readonly LocalizedText Decrease = new LocalizedText("Parlaklığı azalt", "Decrease brightness");
 

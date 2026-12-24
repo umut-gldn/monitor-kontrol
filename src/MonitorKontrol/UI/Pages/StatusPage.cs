@@ -22,6 +22,7 @@ namespace MonitorKontrol.UI.Pages
 
             AddLine(new WarningIcon(), ContentLeft, NextTop + 1, 20, 20);
             AddText(Texts.NotResponding, Fonts.Heading, Theme.Colors.Error, TextLeft, 14);
+            AddText(Texts.ExternalOnly, Fonts.Body, Theme.Colors.SecondaryText, TextLeft, 12);
             string[] steps = { Texts.CheckDdc, Texts.CheckCable, Texts.CheckOtherApps };
             for (int i = 0; i < steps.Length; i++)
             {

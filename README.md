@@ -22,6 +22,7 @@ Change your monitor's brightness, contrast, volume, input and colors from Window
 - **Ctrl+Alt+PgUp / PgDn** changes the brightness from any program (you can pick other keys)
 - Night, Evening and Day brightness in one click, with the levels you choose
 - Undo for every change, and sliders that don't move by accident
+- A small window with only the brightness, which stays above your other windows
 - Light and dark theme
 - Several monitors, with different display scaling
 - English and Turkish
@@ -50,7 +51,7 @@ You shouldn't have to take our word for it:
 ## Requirements
 
 - Windows 10 version 1607 or later
-- A monitor that supports DDC/CI, connected directly to the graphics card. Most monitors do, but some have it turned off in their own menu.
+- An external monitor that supports DDC/CI, connected directly to the graphics card. The app doesn't work with a laptop's own screen. Most monitors do, but some have it turned off in their own menu.
 
 The app shows only the settings your monitor says it supports.
 

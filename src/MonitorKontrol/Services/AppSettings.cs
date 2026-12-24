@@ -43,6 +43,13 @@ namespace MonitorKontrol.Services
             set { store.Write("Shortcut", BrightnessShortcut.All.IndexOf(value)); }
         }
 
+        /// <summary>The window only shows the brightness.</summary>
+        public bool IsCompact
+        {
+            get { return ReadFlag("Compact", false); }
+            set { WriteFlag("Compact", value); }
+        }
+
         public bool IsTrayHintShown
         {
             get { return ReadFlag("TrayHintShown", false); }

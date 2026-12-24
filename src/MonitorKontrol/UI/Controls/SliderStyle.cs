@@ -40,6 +40,22 @@ namespace MonitorKontrol.UI.Controls
             };
         }
 
+        /// <summary>For the small window.</summary>
+        public static SliderStyle Medium(Color fill)
+        {
+            return new SliderStyle
+            {
+                Fill = fill,
+                TrackHeight = 28,
+                TrackRadius = 8,
+                InnerRadius = 3,
+                Handle = new Size(12, 40),
+                Gap = 4,
+                Grip = new Size(28, 40),
+                Marker = new Size(2, 18)
+            };
+        }
+
         public static SliderStyle Small(Color fill)
         {
             return new SliderStyle

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using MonitorKontrol.Monitors;
@@ -19,6 +20,12 @@ namespace MonitorKontrol.UI.Pages
         private readonly List<Action> refreshers = new List<Action>();
 
         protected FeaturePage(PageKind kind, string title, MonitorController controller, MonitorEditor editor) : base(kind, title)
+        {
+            Controller = controller;
+            Editor = editor;
+        }
+
+        protected FeaturePage(PageKind kind, string title, MonitorController controller, MonitorEditor editor, Rectangle area) : base(kind, title, area)
         {
             Controller = controller;
             Editor = editor;
@@ -45,7 +52,7 @@ namespace MonitorKontrol.UI.Pages
             return value.Current;
         }
 
-        protected Slider CreateSlider(MonitorFeature feature, SliderStyle style)
+        protected Slider CreateSlider(MonitorFeature feature, SliderStyle style, bool showsMarker = true)
         {
             Controller.TryGetValue(feature.Code, out var known);
             var slider = new Slider(feature.Label, known.Maximum, style);
@@ -53,13 +60,13 @@ namespace MonitorKontrol.UI.Pages
             KeepUpdated(() =>
             {
                 slider.Value = ValueOf(feature);
-                slider.Marker = Editor.PreviousValueOf(feature);
+                if (showsMarker) slider.Marker = Editor.PreviousValueOf(feature);
             });
             return slider;
         }
 
         /// <summary>Adds a row with the name, a small slider and the value.</summary>
-        protected void AddSliderRow(MonitorFeature feature, System.Drawing.Color fill, int sliderLeft)
+        protected void AddSliderRow(MonitorFeature feature, Color fill, int sliderLeft)
         {
             int top = NextTop + (RowHeight - 20) / 2;
             AddLine(new TextLine(feature.Label, Fonts.Body, Theme.Colors.Text), ContentLeft, top, sliderLeft - ContentLeft - 4, 20);

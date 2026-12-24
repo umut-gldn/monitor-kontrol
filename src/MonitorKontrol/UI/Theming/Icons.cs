@@ -48,6 +48,24 @@ namespace MonitorKontrol.UI.Theming
             Shapes.Lines(graphics, color, origin, Thickness, new PointF(7.5f, 10.5f), new PointF(4.5f, 10.5f));
         }
 
+        /// <summary>Arrows pointing inwards.</summary>
+        public static void Shrink(Graphics graphics, Color color, PointF origin)
+        {
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(7, 1.5f), new PointF(7, 5), new PointF(10.5f, 5));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(7, 5), new PointF(10.5f, 1.5f));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(5, 10.5f), new PointF(5, 7), new PointF(1.5f, 7));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(5, 7), new PointF(1.5f, 10.5f));
+        }
+
+        /// <summary>Arrows pointing outwards.</summary>
+        public static void Expand(Graphics graphics, Color color, PointF origin)
+        {
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(7, 1.5f), new PointF(10.5f, 1.5f), new PointF(10.5f, 5));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(10.5f, 1.5f), new PointF(6.8f, 5.2f));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(5, 10.5f), new PointF(1.5f, 10.5f), new PointF(1.5f, 7));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(1.5f, 10.5f), new PointF(5.2f, 6.8f));
+        }
+
         /// <summary>A larger icon: 20 units wide.</summary>
         public static void Warning(Graphics graphics, Color color, PointF origin)
         {

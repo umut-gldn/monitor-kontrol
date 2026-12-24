@@ -13,6 +13,7 @@ namespace MonitorKontrol.UI.Theming
         private static readonly Dictionary<Tuple<string, float>, Font> cache = new Dictionary<Tuple<string, float>, Font>();
 
         public static Font Value => Get(SemiboldFamily, 32);
+        public static Font CompactValue => Get(SemiboldFamily, 22);
         public static Font Title => Get(SemiboldFamily, 18);
         public static Font Heading => Get(SemiboldFamily, 16);
         public static Font Body => Get(RegularFamily, 14);

@@ -19,6 +19,7 @@ Monitör Kontrol ücretsiz ve açık kaynaktır. Reklam ve hesap yoktur, interne
 - Parlaklık, kontrast ve monitör sesi kaydırıcıları
 - Tek tıkla gece, akşam ve gündüz parlaklığı, değerlerini sen seçersin
 - Her değişikliği geri alma
+- Yalnızca parlaklığı gösteren, diğer pencerelerin üstünde kalan küçük pencere
 - Açık ve koyu tema
 - Her programda çalışan klavye kısayolu
 - Monitörün destekliyorsa giriş, renk sıcaklığı, keskinlik ve RGB
