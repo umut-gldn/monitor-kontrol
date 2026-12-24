@@ -23,6 +23,7 @@ namespace MonitorKontrol.UI.Pages
         };
 
         private readonly SettingsPageServices services;
+        private readonly FieldPicker presets;
 
         public SettingsPage(SettingsPageServices services) : base(PageKind.Settings, Texts.SettingsTab)
         {
@@ -32,7 +33,8 @@ namespace MonitorKontrol.UI.Pages
             SetHint(shortcut, Texts.ShortcutHint);
             AddPicker(shortcut);
             if (!services.Hotkeys.IsAvailable) AddText(Texts.ShortcutTaken, Fonts.Small, Theme.Colors.Error, ContentLeft, 8);
-            AddPicker(new FieldPicker(Texts.Presets, string.Join(" · ", BrightnessPreset.All.Select(settings.GetBrightness)), services.EditPresets));
+            presets = new FieldPicker(Texts.Presets, PresetValues(), services.EditPresets);
+            AddPicker(presets);
             AddPicker(new FieldPicker(Texts.Language, LanguageName(settings.UseTurkish), LanguageOptions));
             AddPicker(new FieldPicker(Texts.Theme, themeNames[settings.Theme], ThemeOptions));
 
@@ -48,6 +50,16 @@ namespace MonitorKontrol.UI.Pages
             string version = string.Format(Texts.Version, Application.ProductVersion);
             AddLine(new TextLine(version, Fonts.Small, Theme.Colors.SecondaryText), ContentLeft, NextTop, ReportLeft - ContentLeft - 8, ReportHeight);
             SetHint(report, Texts.ReportHint);
+        }
+
+        public override void RefreshValues()
+        {
+            presets.Text = PresetValues();
+        }
+
+        private string PresetValues()
+        {
+            return string.Join(" · ", BrightnessPreset.All.Select(services.Settings.GetBrightness));
         }
 
         private static string LanguageName(bool turkish)

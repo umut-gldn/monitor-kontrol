@@ -98,7 +98,7 @@ namespace MonitorKontrol
             controller.TryGetValue(VcpCode.Brightness, out var brightness);
             int maximum = brightness.Maximum > 0 ? brightness.Maximum : DefaultMaximum;
             var popup = new PresetsPopup(settings, maximum);
-            popup.FormClosed += (sender, e) => ApplySettings();
+            popup.Changed += window.RefreshPages;
             popup.ShowNextTo(anchor, owner);
             return popup;
         }

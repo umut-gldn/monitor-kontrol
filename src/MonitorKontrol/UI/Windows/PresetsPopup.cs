@@ -30,6 +30,9 @@ namespace MonitorKontrol.UI.Windows
             for (int i = 0; i < BrightnessPreset.All.Count; i++) AddRow(BrightnessPreset.All[i], RowsTop + i * RowHeight);
         }
 
+        /// <summary>A preset was given another value.</summary>
+        public event Action Changed = delegate { };
+
         /// <summary>Opens below the anchor, or above it when there is no room below.</summary>
         public void ShowNextTo(Rectangle anchor, Form owner)
         {
@@ -49,6 +52,7 @@ namespace MonitorKontrol.UI.Windows
             {
                 settings.SetBrightness(preset, chosen);
                 value.Text = chosen.ToString();
+                Changed();
             };
             Controls.Add(slider);
         }

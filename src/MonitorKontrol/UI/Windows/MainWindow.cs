@@ -94,6 +94,12 @@ namespace MonitorKontrol.UI.Windows
             Rebuild();
         }
 
+        /// <summary>Updates the values on screen without building the window again.</summary>
+        public void RefreshPages()
+        {
+            foreach (var page in pages) page.RefreshValues();
+        }
+
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
@@ -125,11 +131,6 @@ namespace MonitorKontrol.UI.Windows
         private void ClosePopups()
         {
             foreach (var popup in OwnedForms) popup.Close();
-        }
-
-        private void RefreshPages()
-        {
-            foreach (var page in pages) page.RefreshValues();
         }
 
         private void Rebuild()
