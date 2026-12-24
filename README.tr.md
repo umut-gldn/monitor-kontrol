@@ -4,6 +4,8 @@
 
 [![Build](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml/badge.svg)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
 
+[![Windows için indir](https://img.shields.io/badge/Windows_i%C3%A7in_indir-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
+
 Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini monitörün tuşlarına uzanmadan Windows'tan değiştir.
 
 <img src="docs/screenshot.tr.png" alt="Monitör Kontrol" width="340">
@@ -19,7 +21,7 @@ Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini 
 
 ## İndir
 
-[Sürümler sayfasından](https://github.com/umut-gldn/monitor-kontrol/releases) `MonitorKontrol.exe`'yi indirip aç. Bu bir beta: şimdiye kadar tek bir gerçek monitörde denendi, seninkinde nasıl çalıştığını [bize yaz](https://github.com/umut-gldn/monitor-kontrol/issues).
+[MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) dosyasını indirip aç, kurulum yok. Eski sürümler [sürümler sayfasında](https://github.com/umut-gldn/monitor-kontrol/releases). Bu bir beta: şimdiye kadar tek bir gerçek monitörde denendi, seninkinde nasıl çalıştığını [bize yaz](https://github.com/umut-gldn/monitor-kontrol/issues).
 
 Program henüz imzalı değil, bu yüzden Windows ilk açılışta bilinmeyen yayıncı uyarısı verebilir.
 

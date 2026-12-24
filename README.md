@@ -4,6 +4,8 @@
 
 [![Build](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml/badge.svg)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
 
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
+
 Change your monitor's brightness, contrast, volume, input and colors from Windows, without reaching for the buttons on the monitor.
 
 <img src="docs/screenshot.png" alt="Monitor Control" width="340">
@@ -19,7 +21,7 @@ Change your monitor's brightness, contrast, volume, input and colors from Window
 
 ## Download
 
-Get `MonitorKontrol.exe` from the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases) and open it. This is a beta: it has been tested on one real monitor so far, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
+Download [MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) and open it. There is nothing to install. Older versions are on the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases). This is a beta: it has been tested on one real monitor so far, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
 
 The app isn't code-signed yet, so Windows may warn about an unknown publisher the first time.
 

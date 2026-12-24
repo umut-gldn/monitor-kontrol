@@ -74,6 +74,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           name: MonitorKontrol
@@ -85,4 +87,5 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: >
           gh release create "v$VERSION" MonitorKontrol.exe SHA256SUMS.txt
-          --target "$GITHUB_SHA" --title "Monitör Kontrol $VERSION (beta)" --prerelease --generate-notes
+          --target "$GITHUB_SHA" --title "Monitör Kontrol $VERSION (beta)"
+          --notes-file .github/release-notes.md --generate-notes
