@@ -27,6 +27,7 @@ namespace MonitorKontrol.Tests
             settings.UseTurkish = false;
             settings.Theme = ThemeChoice.Dark;
             settings.IsCompact = true;
+            settings.MonitorId = "DISPLAY#GBT2718";
             settings.SetBrightness(preset, 65);
 
             var afterRestart = new AppSettings(store);
@@ -35,6 +36,7 @@ namespace MonitorKontrol.Tests
             Assert.That(afterRestart.UseTurkish, Is.False);
             Assert.That(afterRestart.Theme, Is.EqualTo(ThemeChoice.Dark));
             Assert.That(afterRestart.IsCompact, Is.True);
+            Assert.That(afterRestart.MonitorId, Is.EqualTo("DISPLAY#GBT2718"));
             Assert.That(afterRestart.GetBrightness(preset), Is.EqualTo(65));
         }
 

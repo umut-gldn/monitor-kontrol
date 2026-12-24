@@ -43,7 +43,7 @@ namespace MonitorKontrol.Services
         private static IEnumerable<byte> CodesToRead(string capabilities)
         {
             var known = Capabilities.Parse(capabilities);
-            var codes = known.IsKnown ? known.Codes : Enumerable.Range(0, 256).Select(i => (byte)i);
+            var codes = known.IsKnown ? known.Codes : FeatureCatalog.All.Select(feature => feature.Code);
             return new[] { VcpCode.Brightness }.Concat(codes.Where(c => c != VcpCode.Brightness));
         }
     }

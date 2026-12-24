@@ -27,6 +27,21 @@ namespace MonitorKontrol.UI.Theming
             return (int)Math.Round(size * Scale);
         }
 
+        /// <summary>For a small window on another screen than the main one, which keeps its own scale.</summary>
+        public static void WithScale(float scale, Action action)
+        {
+            float before = Scale;
+            Scale = scale;
+            try
+            {
+                action();
+            }
+            finally
+            {
+                Scale = before;
+            }
+        }
+
         private static bool WindowsUsesLightApps()
         {
             try

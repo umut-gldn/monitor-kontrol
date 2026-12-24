@@ -46,6 +46,8 @@ You shouldn't have to take our word for it:
 | The code is scanned for security problems | On every change and every week, with CodeQL |
 | What it stores | Only your settings and a log, [on your own computer](PRIVACY.md) |
 
+**To update it:** choose **Exit** from the icon next to the clock, then open the newly downloaded file. Your settings stay.
+
 **To remove it:** turn off **Start with Windows** in the app, choose **Exit** from the icon next to the clock, and delete the `.exe`. To remove your settings and the log too, delete the `%LOCALAPPDATA%\MonitorKontrol` folder and the `HKEY_CURRENT_USER\Software\MonitorKontrol` registry key.
 
 ## Requirements

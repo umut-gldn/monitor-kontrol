@@ -43,6 +43,13 @@ namespace MonitorKontrol.Services
             set { store.Write("Shortcut", BrightnessShortcut.All.IndexOf(value)); }
         }
 
+        /// <summary>The monitor the user picked from the list, or null.</summary>
+        public string MonitorId
+        {
+            get { return store.ReadText("Monitor"); }
+            set { store.WriteText("Monitor", value); }
+        }
+
         /// <summary>The window only shows the brightness.</summary>
         public bool IsCompact
         {

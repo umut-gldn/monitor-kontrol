@@ -50,6 +50,12 @@ namespace MonitorKontrol.Tests
             Assert.That(MissingFeatures.Describe(controller), Is.Null);
         }
 
+        [Test]
+        public void SaysNothingWhenTheMonitorDoesNotTellWhatItSupports()
+        {
+            Assert.That(Describe("", VcpCode.Brightness, VcpCode.InputSource), Is.Null);
+        }
+
         private static string Describe(string capabilities, params byte[] codes)
         {
             var controller = CreateController(new FakeDevice("Monitor", codes) { Capabilities = capabilities }, out var queue);

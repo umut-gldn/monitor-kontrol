@@ -14,6 +14,7 @@ namespace MonitorKontrol.Monitors
         private readonly Func<int> clock;
 
         private MonitorFeature changedFeature;
+        private string changedMonitorId;
         private int previousValue;
         private int lastChangeAt;
 
@@ -22,6 +23,10 @@ namespace MonitorKontrol.Monitors
         {
             this.controller = controller;
             this.clock = clock;
+            controller.LayoutChanged += () =>
+            {
+                if (controller.ActiveMonitor?.Id != changedMonitorId) Forget(); // never undo on another monitor
+            };
         }
 
         /// <summary>There is a new change to undo, or none anymore.</summary>
@@ -74,6 +79,7 @@ namespace MonitorKontrol.Monitors
             lastChangeAt = now;
             if (isSameChange) return;
             changedFeature = feature;
+            changedMonitorId = controller.ActiveMonitor.Id;
             previousValue = before;
             HistoryChanged();
         }

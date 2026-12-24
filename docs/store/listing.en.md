@@ -30,7 +30,7 @@ Monitor Control is free and open source. It has no ads or accounts, and it never
 monitor brightness, brightness, ddc/ci, external monitor, contrast, display settings, dim screen
 
 **Notes for certification**
-This app controls external monitors through the Windows monitor configuration API (dxva2.dll). Without an external DDC/CI monitor, for example in a virtual machine, it shows "Your monitor isn't responding". That is expected. The Settings tab still works.
+This app controls external monitors through the Windows monitor configuration API (dxva2.dll). Without an external DDC/CI monitor, for example in a virtual machine, it shows "Monitor isn't responding". That is expected. The Settings tab still works.
 
 **Why the app needs runFullTrust**
 It is a .NET Framework desktop app. It uses the Win32 monitor configuration API and a system-wide keyboard shortcut.

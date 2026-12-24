@@ -103,6 +103,7 @@ namespace MonitorKontrol.UI.Controls
                 isOverGrip = isOver;
                 Invalidate();
             }
+            if (e.Button != MouseButtons.Left) isHeld = false; // let go while another window had the mouse
             Cursor = isHeld || isOver ? Cursors.Hand : Cursors.Default;
             if (!isHeld) return;
 

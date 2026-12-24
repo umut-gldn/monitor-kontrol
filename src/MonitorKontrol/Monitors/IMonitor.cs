@@ -8,7 +8,7 @@ namespace MonitorKontrol.Monitors
     /// </summary>
     public interface IMonitor : IDisposable
     {
-        /// <summary>Tells the monitors apart, and stays the same while they are plugged in.</summary>
+        /// <summary>Tells the monitors apart. The same monitor on the same port keeps it, also after a restart.</summary>
         string Id { get; }
 
         string Name { get; }

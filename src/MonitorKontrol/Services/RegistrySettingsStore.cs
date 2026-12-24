@@ -16,5 +16,15 @@ namespace MonitorKontrol.Services
         {
             using (var key = Registry.CurrentUser.CreateSubKey(KeyPath)) key.SetValue(name, value);
         }
+
+        public string ReadText(string name)
+        {
+            using (var key = Registry.CurrentUser.OpenSubKey(KeyPath)) return key?.GetValue(name) as string;
+        }
+
+        public void WriteText(string name, string value)
+        {
+            using (var key = Registry.CurrentUser.CreateSubKey(KeyPath)) key.SetValue(name, value);
+        }
     }
 }

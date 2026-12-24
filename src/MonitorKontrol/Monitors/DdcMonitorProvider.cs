@@ -30,9 +30,18 @@ namespace MonitorKontrol.Monitors
             string deviceName = GetDeviceName(screen);
             for (int i = 0; i < physical.Length; i++)
             {
-                string name = EdidNameReader.Read(deviceName, i) ?? physical[i].Description;
-                found.Add(new DdcMonitor(physical[i].Handle, $"{deviceName}#{i}", name, deviceName));
+                string interfaceName = GetInterfaceName(deviceName, i);
+                string name = EdidNameReader.Read(interfaceName) ?? physical[i].Description;
+                string id = interfaceName.Length > 0 ? interfaceName : $"{deviceName}#{i}";
+                found.Add(new DdcMonitor(physical[i].Handle, id, name, deviceName));
             }
+        }
+
+        // Belongs to one monitor on one port, also after restarting Windows. Device names can change then.
+        private static string GetInterfaceName(string deviceName, int index)
+        {
+            var device = new DdcNative.DisplayDevice { Size = Marshal.SizeOf(typeof(DdcNative.DisplayDevice)) };
+            return DdcNative.EnumDisplayDevices(deviceName, (uint)index, ref device, DdcNative.GetDeviceInterfaceName) ? device.Id : "";
         }
 
         private static string GetDeviceName(IntPtr screen)

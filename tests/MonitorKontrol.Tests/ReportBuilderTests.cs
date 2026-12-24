@@ -30,6 +30,15 @@ namespace MonitorKontrol.Tests
             Assert.That(device.ReadCount - readsBefore, Is.LessThan(5));
         }
 
+        [Test]
+        public void AMonitorWithoutAListIsOnlyAskedForWhatTheAppUses()
+        {
+            var device = new FakeDevice("No list", VcpCode.Brightness);
+            BuildReport(device);
+
+            Assert.That(device.ReadCount, Is.LessThan(30), "each question can take a tenth of a second, and changes wait meanwhile");
+        }
+
         private static string BuildReport(FakeDevice device)
         {
             var provider = new FakeMonitorProvider();

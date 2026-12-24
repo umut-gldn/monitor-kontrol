@@ -46,6 +46,8 @@ Sözümüze güvenmen gerekmiyor, hepsini kendin kontrol edebilirsin:
 | Kod güvenlik açıklarına karşı taranıyor mu | Her değişiklikte ve her hafta, CodeQL ile |
 | Ne saklıyor | Yalnızca ayarlarını ve bir kayıt dosyasını, [kendi bilgisayarında](PRIVACY.md) |
 
+**Güncellemek için:** saatin yanındaki simgeden **Çıkış**'a bas, sonra yeni indirdiğin dosyayı aç. Ayarların kalır.
+
 **Kaldırmak için:** programda **Windows açılınca başlat**'ı kapat, saatin yanındaki simgeden **Çıkış**'a bas ve `.exe`'yi sil. Ayarlarını ve kaydı da silmek istersen `%LOCALAPPDATA%\MonitorKontrol` klasörünü ve `HKEY_CURRENT_USER\Software\MonitorKontrol` kayıt anahtarını sil.
 
 ## Gerekenler

@@ -26,8 +26,15 @@ namespace MonitorKontrol.UI.Windows
             {
                 if (e.Button == MouseButtons.Left && (handleHeight == null || e.Y < handleHeight())) Start();
             };
-            control.MouseMove += (sender, e) => Move();
-            control.MouseUp += (sender, e) => Stop();
+            control.MouseMove += (sender, e) =>
+            {
+                if (e.Button == MouseButtons.Left) Move();
+                else Stop(window.Location); // let go while another window had the mouse
+            };
+            control.MouseUp += (sender, e) =>
+            {
+                if (grip is Point held) Stop(LocationFor(held));
+            };
         }
 
         private void Start()
@@ -41,11 +48,10 @@ namespace MonitorKontrol.UI.Windows
             if (grip is Point held) window.Location = LocationFor(held);
         }
 
-        private void Stop()
+        private void Stop(Point location)
         {
-            if (!(grip is Point held)) return;
+            if (grip == null) return;
             grip = null;
-            var location = LocationFor(held);
             if (location != locationBefore) Dropped(location); // otherwise it was only a click
         }
 

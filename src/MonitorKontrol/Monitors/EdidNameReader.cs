@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 using Microsoft.Win32;
@@ -20,14 +19,11 @@ namespace MonitorKontrol.Monitors
         private const int DescriptorTextLength = 13;
         private const byte MonitorNameTag = 0xFC;
 
+        /// <param name="interfaceName">Looks like \\?\DISPLAY#GBT2718#5&amp;abc&amp;0&amp;UID4352#{guid}</param>
         /// <returns>The model name, or null if it cannot be found.</returns>
-        internal static string Read(string deviceName, int index)
+        internal static string Read(string interfaceName)
         {
-            var device = new DdcNative.DisplayDevice { Size = Marshal.SizeOf(typeof(DdcNative.DisplayDevice)) };
-            if (!DdcNative.EnumDisplayDevices(deviceName, (uint)index, ref device, DdcNative.GetDeviceInterfaceName)) return null;
-
-            // Id looks like \\?\DISPLAY#GBT2718#5&abc&0&UID4352#{guid}
-            string[] parts = device.Id.Split('#');
+            string[] parts = interfaceName.Split('#');
             if (parts.Length < 3) return null;
 
             string path = $@"SYSTEM\CurrentControlSet\Enum\DISPLAY\{parts[1]}\{parts[2]}\Device Parameters";

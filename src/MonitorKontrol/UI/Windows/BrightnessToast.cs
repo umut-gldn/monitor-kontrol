@@ -24,6 +24,7 @@ namespace MonitorKontrol.UI.Windows
 
         private readonly Timer hideTimer = new Timer { Interval = VisibleMs };
         private VcpValue brightness;
+        private float scale = 1f;
 
         public BrightnessToast()
         {
@@ -51,10 +52,13 @@ namespace MonitorKontrol.UI.Windows
         public void Display(VcpValue value, Rectangle screenArea)
         {
             brightness = value;
-            Theme.Scale = DisplayScaling.GetScale(new Point(screenArea.Left + screenArea.Width / 2, screenArea.Top + screenArea.Height / 2));
+            scale = DisplayScaling.GetScale(new Point(screenArea.Left + screenArea.Width / 2, screenArea.Top + screenArea.Height / 2));
             BackColor = Theme.Colors.Window;
-            Size = new Size(Theme.Px(BodyWidth), Theme.Px(BodyHeight));
-            Location = new Point(screenArea.Left + (screenArea.Width - Width) / 2, screenArea.Bottom - Height - Theme.Px(48));
+            Theme.WithScale(scale, () =>
+            {
+                Size = new Size(Theme.Px(BodyWidth), Theme.Px(BodyHeight));
+                Location = new Point(screenArea.Left + (screenArea.Width - Width) / 2, screenArea.Bottom - Height - Theme.Px(48));
+            });
             ApplyBorder();
             if (!Visible) Show();
             hideTimer.Stop();
@@ -64,21 +68,26 @@ namespace MonitorKontrol.UI.Windows
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
-
-            const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding;
-            int padding = Theme.Px(SidePadding);
-            var textArea = new Rectangle(padding, Theme.Px(10), Width - 2 * padding, Theme.Px(20));
-            TextRenderer.DrawText(e.Graphics, Texts.Brightness, Fonts.Body, textArea, Theme.Colors.Text, flags | TextFormatFlags.Left);
-            TextRenderer.DrawText(e.Graphics, brightness.Current.ToString(), Fonts.Strong, textArea, Theme.Colors.Text, flags | TextFormatFlags.Right);
-            DrawBar(e.Graphics, new RectangleF(padding, Theme.Px(BarTop), textArea.Width, Theme.Px(BarHeight)));
+            Theme.WithScale(scale, () => Draw(e.Graphics));
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing) hideTimer.Dispose();
             base.Dispose(disposing);
+        }
+
+        private void Draw(Graphics graphics)
+        {
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.PixelOffsetMode = PixelOffsetMode.Half;
+
+            const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding;
+            int padding = Theme.Px(SidePadding);
+            var textArea = new Rectangle(padding, Theme.Px(10), Width - 2 * padding, Theme.Px(20));
+            TextRenderer.DrawText(graphics, Texts.Brightness, Fonts.Body, textArea, Theme.Colors.Text, flags | TextFormatFlags.Left);
+            TextRenderer.DrawText(graphics, brightness.Current.ToString(), Fonts.Strong, textArea, Theme.Colors.Text, flags | TextFormatFlags.Right);
+            DrawBar(graphics, new RectangleF(padding, Theme.Px(BarTop), textArea.Width, Theme.Px(BarHeight)));
         }
 
         private void DrawBar(Graphics graphics, RectangleF bar)

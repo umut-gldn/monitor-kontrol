@@ -108,6 +108,21 @@ namespace MonitorKontrol.Tests
         }
 
         [Test]
+        public void AMonitorThatFailedOnceIsUsedAgainWithoutTheUsersHelp()
+        {
+            Connect();
+            first.IsAsleep = true;
+            controller.SetValue(VcpCode.Brightness, 30);
+            queue.RunAll();
+
+            first.IsAsleep = false;
+            ui.LetTimePass();
+            queue.RunAll();
+
+            Assert.That(controller.Status, Is.EqualTo(ConnectionStatus.Ready));
+        }
+
+        [Test]
         public void AMonitorStillWakingUpIsFoundByTryingAgain()
         {
             first.IsAsleep = true;
@@ -251,6 +266,32 @@ namespace MonitorKontrol.Tests
 
             Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("First"));
             Assert.That(controller.Status, Is.EqualTo(ConnectionStatus.Ready));
+        }
+
+        [Test]
+        public void ThePickedMonitorIsUsedAgainWhenItIsPluggedBackIn()
+        {
+            provider.Devices.Add(second);
+            Connect();
+            controller.SelectMonitor(1);
+            queue.RunAll();
+            provider.Devices.Remove(second);
+            Connect();
+
+            provider.Devices.Add(second);
+            Connect();
+
+            Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("Second"));
+        }
+
+        [Test]
+        public void TheMonitorPickedLastTimeIsUsedAfterARestart()
+        {
+            provider.Devices.Add(second);
+            controller = new MonitorController(new MonitorSession(provider), queue, ui, log, pickedId: "Second");
+            Connect();
+
+            Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("Second"));
         }
 
         [Test]

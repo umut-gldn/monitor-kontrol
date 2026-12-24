@@ -72,6 +72,9 @@ namespace MonitorKontrol.UI.Windows
         /// <summary>The user was working in this window until now. Clicking the tray icon itself takes the focus away.</summary>
         public bool WasInFront => Visible && unchecked(Environment.TickCount - deactivatedAtTick) < TrayClickMs;
 
+        /// <summary>The user can see the values here: the window is in use, or small and above all others.</summary>
+        public bool IsInSight => Visible && (TopMost || ActiveForm != null);
+
         protected override Color BorderColor => Theme.Colors.WindowBorder;
 
         /// <summary>Opens the window or brings it to the front. It stays open until the user closes it.</summary>
@@ -315,7 +318,7 @@ namespace MonitorKontrol.UI.Windows
             return controller.Monitors.Select((monitor, index) =>
                 new PickerOption($"{index + 1}. {monitor.Name}", index == controller.ActiveIndex, () =>
                 {
-                    editor.Forget();
+                    services.Settings.MonitorId = monitor.Id;
                     controller.SelectMonitor(index);
                 }));
         }

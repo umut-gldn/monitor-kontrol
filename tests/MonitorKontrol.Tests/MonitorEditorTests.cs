@@ -12,6 +12,7 @@ namespace MonitorKontrol.Tests
         private static readonly MonitorFeature Input = FeatureCatalog.Get(VcpCode.InputSource);
 
         private FakeDevice device;
+        private FakeMonitorProvider provider;
         private ManualWorkQueue queue;
         private MonitorController controller;
         private MonitorEditor editor;
@@ -22,7 +23,7 @@ namespace MonitorKontrol.Tests
         {
             device = new FakeDevice("G25F2", VcpCode.Brightness, VcpCode.Contrast) { Capabilities = "(vcp(10 12 60(0F 11)))" };
             device.Values[VcpCode.InputSource] = new VcpValue(0x0F, 3);
-            var provider = new FakeMonitorProvider();
+            provider = new FakeMonitorProvider();
             provider.Devices.Add(device);
             queue = new ManualWorkQueue();
             controller = new MonitorController(new MonitorSession(provider), queue, new ManualDispatcher(), new MemoryLog());
@@ -90,6 +91,20 @@ namespace MonitorKontrol.Tests
 
             editor.SetValue(Brightness, 105); // "+" at the maximum
 
+            Assert.That(editor.CanUndo, Is.False);
+        }
+
+        [Test]
+        public void AChangeToOneMonitorIsNotUndoneOnAnother()
+        {
+            editor.SetValue(Brightness, 15);
+            queue.RunAll();
+            provider.Devices.Clear(); // unplugged, so the app moves on to the other monitor
+            provider.Devices.Add(new FakeDevice("Other", VcpCode.Brightness));
+            controller.Connect();
+            queue.RunAll();
+
+            Assert.That(controller.ActiveMonitor.Name, Is.EqualTo("Other"));
             Assert.That(editor.CanUndo, Is.False);
         }
 

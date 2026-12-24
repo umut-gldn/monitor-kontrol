@@ -11,6 +11,8 @@ namespace MonitorKontrol.Services
         private const string KeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string EntryName = "MonitorKontrol";
 
+        private static string Command => $"\"{Application.ExecutablePath}\" {StartInTrayArgument}";
+
         public bool IsEnabled
         {
             get
@@ -21,10 +23,16 @@ namespace MonitorKontrol.Services
             {
                 using (var key = Registry.CurrentUser.CreateSubKey(KeyPath))
                 {
-                    if (value) key.SetValue(EntryName, $"\"{Application.ExecutablePath}\" {StartInTrayArgument}");
+                    if (value) key.SetValue(EntryName, Command);
                     else key.DeleteValue(EntryName, false);
                 }
             }
+        }
+
+        /// <summary>Call when the app starts: a new version is often downloaded to another place.</summary>
+        public void FollowMovedProgram()
+        {
+            if (IsEnabled) IsEnabled = true;
         }
     }
 }

@@ -13,15 +13,22 @@ namespace MonitorKontrol.Services
 
         public SingleInstance()
         {
-            showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, SignalName, out bool isFirst);
-            IsFirst = isFirst;
+            try
+            {
+                showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, SignalName, out bool isFirst);
+                IsFirst = isFirst;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // The running copy was started as administrator, so this one cannot reach it.
+            }
         }
 
         public bool IsFirst { get; }
 
         public void ShowRunningCopy()
         {
-            showSignal.Set();
+            showSignal?.Set();
         }
 
         /// <summary>Calls back on a background thread.</summary>

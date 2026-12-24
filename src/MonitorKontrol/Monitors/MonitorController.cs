@@ -35,16 +35,18 @@ namespace MonitorKontrol.Monitors
 
         private MonitorSnapshot snapshot = MonitorSnapshot.Empty;
         private Capabilities capabilities = Capabilities.Unknown;
-        private string preferredId;
+        private string pickedId; // the user's choice, kept while that monitor is unplugged
+        private string lastActiveId;
         private int retriesLeft = MaxRetries;
         private int changeCounter;
-        private bool pickedByUser;
         private bool connecting;
         private bool reconnectRequested;
         private bool displayChangePending;
 
-        public MonitorController(MonitorSession session, IWorkQueue queue, IUiDispatcher ui, ILog log)
+        /// <param name="pickedId">The monitor the user picked the last time the app ran, or null.</param>
+        public MonitorController(MonitorSession session, IWorkQueue queue, IUiDispatcher ui, ILog log, string pickedId = null)
         {
+            this.pickedId = pickedId;
             this.session = session;
             this.queue = queue;
             this.ui = ui;
@@ -59,7 +61,7 @@ namespace MonitorKontrol.Monitors
 
         public ConnectionStatus Status { get; private set; }
 
-        /// <summary>false while the monitor's list of settings is still being read, so some may be missing from the screen.</summary>
+        /// <summary>false while the monitor's list of settings is still being read, or when the monitor doesn't give one.</summary>
         public bool KnowsWhatIsSupported { get; private set; }
 
         public IList<MonitorInfo> Monitors => snapshot.Monitors;
@@ -74,8 +76,7 @@ namespace MonitorKontrol.Monitors
 
         public void SelectMonitor(int index)
         {
-            preferredId = Monitors[index].Id;
-            pickedByUser = true;
+            pickedId = Monitors[index].Id;
             Connect();
         }
 
@@ -173,8 +174,8 @@ namespace MonitorKontrol.Monitors
                 return;
             }
             connecting = true;
-            string id = preferredId;
-            bool exactly = pickedByUser;
+            string id = pickedId ?? lastActiveId;
+            bool exactly = pickedId != null;
             queue.Run(() => ConnectOnQueue(id, exactly));
         }
 
@@ -205,7 +206,7 @@ namespace MonitorKontrol.Monitors
             }
 
             snapshot = found;
-            preferredId = ActiveMonitor?.Id ?? preferredId;
+            lastActiveId = ActiveMonitor?.Id ?? lastActiveId;
             capabilities = Capabilities.Unknown;
             KnowsWhatIsSupported = false;
             Status = found.IsResponding ? ConnectionStatus.Ready : ConnectionStatus.NotResponding;
@@ -225,7 +226,7 @@ namespace MonitorKontrol.Monitors
                 {
                     if (snapshot != owner) return; // switched to another monitor meanwhile
                     capabilities = loaded;
-                    KnowsWhatIsSupported = true;
+                    KnowsWhatIsSupported = loaded.IsKnown;
                     LayoutChanged();
                 });
             });
@@ -267,15 +268,9 @@ namespace MonitorKontrol.Monitors
             // The queue may already be on another monitor while the screen still shows the previous one.
             if (session.ActiveId != target) return;
 
-            bool written = session.Write(code, value);
-            if (!written) log.Write($"Could not write {code:X2}={value}");
-            ui.Post(() =>
-            {
-                var status = written ? ConnectionStatus.Ready : ConnectionStatus.NotResponding;
-                if (Status == status) return;
-                Status = status;
-                LayoutChanged();
-            });
+            if (session.Write(code, value)) return;
+            log.Write($"Could not write {code:X2}={value}");
+            ui.Post(Connect); // finds out whether the monitor is gone, and shows its real values if it isn't
         }
     }
 }

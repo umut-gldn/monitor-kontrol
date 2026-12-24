@@ -37,7 +37,7 @@ namespace MonitorKontrol
             queue = new BackgroundWorkQueue(log);
 
             var session = new MonitorSession(new DdcMonitorProvider());
-            controller = new MonitorController(session, queue, ui, log);
+            controller = new MonitorController(session, queue, ui, log, settings.MonitorId);
             editor = new MonitorEditor(controller, () => Environment.TickCount);
             reportBuilder = new ReportBuilder(session, log, Application.ProductVersion);
 
@@ -52,7 +52,9 @@ namespace MonitorKontrol
             tray.PresetChosen += preset => ChangeBrightness(settings.GetBrightness(preset));
             tray.ExitChosen += ExitThread;
 
-            var pageServices = new SettingsPageServices(settings, hotkeys, new RegistryAutoStart(), EditPresets, ApplySettings, CreateReport);
+            var autoStart = new RegistryAutoStart();
+            autoStart.FollowMovedProgram();
+            var pageServices = new SettingsPageServices(settings, hotkeys, autoStart, EditPresets, ApplySettings, CreateReport);
             window = new MainWindow(controller, editor, pageServices, ui, AppIcon.Load(SystemInformation.IconSize));
             window.ClosedByUser += ShowTrayHintOnce;
 
@@ -139,7 +141,7 @@ namespace MonitorKontrol
             }
             editor.SetValue(feature, value);
             controller.TryGetValue(feature.Code, out var changed);
-            if (!window.Visible) toast.Display(changed, ActiveScreen().WorkingArea);
+            if (!window.IsInSight) toast.Display(changed, ActiveScreen().WorkingArea);
         }
 
         private Screen ActiveScreen()
