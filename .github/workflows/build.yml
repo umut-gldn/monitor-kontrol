@@ -3,8 +3,9 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  # The "Run workflow" button: also publishes a release with the version in MonitorKontrol.csproj.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +17,8 @@ jobs:
       contents: read
       id-token: write
       attestations: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -37,6 +40,13 @@ jobs:
           if ($log -match "Stopped by an error|Window error|Could not read monitors|Background job failed") { throw "The log has errors." }
           Stop-Process $app
 
+      - name: Read the version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Item publish/MonitorKontrol.exe).VersionInfo.ProductVersion
+          "version=$version" >> $env:GITHUB_OUTPUT
+
       - name: Calculate the checksum
         shell: pwsh
         run: |
@@ -45,7 +55,7 @@ jobs:
 
       # Signed proof that this exact file was built here, from this source code.
       - name: Attest where the file was built
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: publish/MonitorKontrol.exe
@@ -58,7 +68,7 @@ jobs:
             publish/SHA256SUMS.txt
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -72,4 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" MonitorKontrol.exe SHA256SUMS.txt --prerelease --generate-notes
+          VERSION: ${{ needs.build.outputs.version }}
+        run: >
+          gh release create "v$VERSION" MonitorKontrol.exe SHA256SUMS.txt
+          --target "$GITHUB_SHA" --title "Monitör Kontrol $VERSION (beta)" --prerelease --generate-notes
