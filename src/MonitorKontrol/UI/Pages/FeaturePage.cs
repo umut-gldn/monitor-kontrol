@@ -12,7 +12,7 @@ namespace MonitorKontrol.UI.Pages
     /// <summary>Shows monitor settings and keeps them up to date.</summary>
     internal abstract class FeaturePage : Page
     {
-        private const int RowHeight = 42;
+        private const int RowHeight = 36;
         private const int SliderRight = 286;
         private const int ValueLeft = 296;
         private const int ValueWidth = 28;

@@ -33,7 +33,7 @@ namespace MonitorKontrol.UI.Pages
 
             if (controller.IsSupported(input))
             {
-                NextTop += 12;
+                NextTop += 11;
                 inputPicker = AddChoice(input, ConfirmInput);
             }
 
@@ -45,30 +45,30 @@ namespace MonitorKontrol.UI.Pages
 
         private void AddBrightness()
         {
-            AddLine(new TextLine(brightness.Label, Fonts.Heading, Theme.Colors.Text), ContentLeft, 115, 170, 22);
-            AddStepButton(Icons.Minus, Texts.Decrease, 192, -ButtonStep);
-            AddStepButton(Icons.Plus, Texts.Increase, 292, ButtonStep);
+            AddLine(new TextLine(brightness.Label, Fonts.Heading, Theme.Colors.Text), ContentLeft, 114, 170, 22);
+            AddStepButton(Icons.Minus, Texts.Decrease, 214, -ButtonStep);
+            AddStepButton(Icons.Plus, Texts.Increase, 296, ButtonStep);
             var value = new TextLine("", Fonts.Value, Theme.Colors.Text, TextFormatFlags.HorizontalCenter);
             KeepUpdated(() => value.Text = ValueOf(brightness).ToString());
-            AddLine(value, 228, 106, 60, 40);
+            AddLine(value, 242, 109, 54, 32);
 
-            Add(CreateSlider(brightness, SliderStyle.Large(Theme.Colors.Brightness)), ContentLeft, 154, ContentWidth, 44);
+            Add(CreateSlider(brightness, SliderStyle.Large(Theme.Colors.Brightness)), ContentLeft, 149, ContentWidth, 36);
 
             const int gap = 8;
             int count = BrightnessPreset.All.Count, width = ContentWidth + gap;
             for (int i = 0; i < count; i++)
             {
                 int left = ContentLeft + i * width / count, right = ContentLeft + (i + 1) * width / count - gap;
-                Add(CreatePresetButton(BrightnessPreset.All[i]), left, 210, right - left, 36);
+                Add(CreatePresetButton(BrightnessPreset.All[i]), left, 200, right - left, 30);
             }
-            NextTop = 260;
+            NextTop = 246;
         }
 
         private void AddStepButton(IconPainter icon, string name, int left, int step)
         {
-            var button = new IconButton(icon, name);
+            var button = new IconButton(icon, name) { IsQuiet = true };
             button.Click += (sender, e) => Editor.SetValue(brightness, ValueOf(brightness) + step);
-            Add(button, left, 110, 32, 32);
+            Add(button, left, 111, 28, 28);
         }
 
         private PresetButton CreatePresetButton(BrightnessPreset preset)
@@ -82,7 +82,8 @@ namespace MonitorKontrol.UI.Pages
             KeepUpdated(() =>
             {
                 int saved = settings.GetBrightness(preset);
-                button.Text = $"{preset.Name} {saved}";
+                button.Text = preset.Name;
+                button.Value = saved;
                 button.IsActive = saved == ValueOf(brightness);
             });
             SetHint(button, Texts.PresetHint);

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using MonitorKontrol.UI.Controls;
 using MonitorKontrol.UI.Theming;
@@ -22,7 +23,7 @@ namespace MonitorKontrol.UI.Pages
         protected const int ContentWidth = 308;
 
         private const int FirstTop = 106;
-        private const int PickerHeight = 40;
+        private const int PickerHeight = 36;
         private const int PickerGap = 8;
 
         // Leaves the window's border free and has room for focus rings.
@@ -46,6 +47,9 @@ namespace MonitorKontrol.UI.Pages
 
         public PageKind Kind { get; }
         public string Title { get; }
+
+        /// <summary>Where the lowest control ends, in pixels from the top of the window.</summary>
+        public int ContentBottom => Top + Controls.Cast<Control>().Max(control => control.Bottom);
 
         protected int NextTop { get; set; } = FirstTop;
 

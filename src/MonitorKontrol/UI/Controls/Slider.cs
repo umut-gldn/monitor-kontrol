@@ -94,7 +94,6 @@ namespace MonitorKontrol.UI.Controls
             else if (IsHeld)
             {
                 DrawHalo(graphics, handle, 6 * unit, Theme.Colors.PressedHaloOpacity);
-                handle.Inflate(-unit, 0);
             }
             else if (isOverGrip)
             {

@@ -30,13 +30,13 @@ namespace MonitorKontrol.UI.Controls
             return new SliderStyle
             {
                 Fill = fill,
-                TrackHeight = 32,
-                TrackRadius = 8,
-                InnerRadius = 3,
-                Handle = new Size(12, 44),
-                Gap = 4,
-                Grip = new Size(28, 44),
-                Marker = new Size(2, 20)
+                TrackHeight = 14,
+                TrackRadius = 7,
+                InnerRadius = 2,
+                Handle = new Size(4, 28),
+                Gap = 3,
+                Grip = new Size(28, 36),
+                Marker = new Size(2, 8)
             };
         }
 
@@ -45,13 +45,13 @@ namespace MonitorKontrol.UI.Controls
             return new SliderStyle
             {
                 Fill = fill,
-                TrackHeight = 6,
-                TrackRadius = 3,
+                TrackHeight = 4,
+                TrackRadius = 2,
                 InnerRadius = 1,
-                Handle = new Size(8, 20),
-                Gap = 3,
+                Handle = new Size(4, 16),
+                Gap = 2,
                 Grip = new Size(24, 32),
-                Marker = new Size(2, 14)
+                Marker = new Size(2, 10)
             };
         }
     }

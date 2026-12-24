@@ -7,9 +7,22 @@ namespace MonitorKontrol.UI.Controls
     /// <summary>A saved brightness. Outlined while the monitor is at that brightness.</summary>
     internal sealed class PresetButton : FlatControl
     {
-        private const int CornerRadius = 6;
+        private const int TextGap = 4;
 
         private bool isActive;
+        private int value;
+
+        /// <summary>The brightness this button sets, shown after its name.</summary>
+        public int Value
+        {
+            get { return value; }
+            set
+            {
+                this.value = value;
+                AccessibleName = $"{Text} {value}";
+                Invalidate();
+            }
+        }
 
         public bool IsActive
         {
@@ -24,11 +37,27 @@ namespace MonitorKontrol.UI.Controls
 
         protected override void Draw(Graphics graphics)
         {
-            float radius = Theme.Px(CornerRadius);
+            float radius = Body.Height / 2f;
             Shapes.FillRounded(graphics, SurfaceColor, Body, radius);
             if (IsActive) Shapes.OutlineRounded(graphics, TextColor, Body, radius, 1.5f * Theme.Scale);
             if (ShowsFocus) Shapes.FocusRing(graphics, Body, radius);
-            TextRenderer.DrawText(graphics, Text, IsActive ? Fonts.Strong : Fonts.Body, Body, TextColor, CenteredText);
+            DrawTexts(graphics, IsActive ? Fonts.SmallStrong : Fonts.Small);
+        }
+
+        // The name matters more than the number, so the number is a little fainter.
+        private void DrawTexts(Graphics graphics, Font font)
+        {
+            string number = Value.ToString();
+            int nameWidth = WidthOf(Text, font), gap = Theme.Px(TextGap);
+            int left = Body.Left + (Body.Width - nameWidth - gap - WidthOf(number, font)) / 2;
+            TextRenderer.DrawText(graphics, Text, font, Rectangle.FromLTRB(left, Body.Top, Body.Right, Body.Bottom), TextColor, LeftText);
+            var numberArea = Rectangle.FromLTRB(left + nameWidth + gap, Body.Top, Body.Right, Body.Bottom);
+            TextRenderer.DrawText(graphics, number, font, numberArea, IsActive ? TextColor : Theme.Colors.SecondaryText, LeftText);
+        }
+
+        private static int WidthOf(string text, Font font)
+        {
+            return TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding).Width;
         }
     }
 }

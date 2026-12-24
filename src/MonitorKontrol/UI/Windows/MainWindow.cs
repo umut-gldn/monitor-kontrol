@@ -14,7 +14,10 @@ namespace MonitorKontrol.UI.Windows
     internal sealed class MainWindow : RoundedForm
     {
         private const int WindowWidth = 340;
-        private const int WindowHeight = 422;
+        private const int MinimumHeight = 392;
+        private const int MaximumHeight = 440; // with every setting and a note below them
+        private const int BottomPadding = 12;
+        private const int BorderSpace = 3;
         private const int ScreenMargin = 12;
         private const int ContentLeft = 16;
         private const int ContentRight = 324;
@@ -156,17 +159,11 @@ namespace MonitorKontrol.UI.Windows
         {
             // The right edge stays in place, so the mouse stays near the button that changes the size back.
             var location = FindSavedLocation() ?? Location;
-            int left = location.X + SizeFor(!compact).Width - SizeFor(compact).Width;
+            int left = location.X + (Theme.Px(WindowWidth) - Theme.Px(CompactPage.WindowSize.Width)) * (compact ? 1 : -1);
             services.Settings.WindowLocation = new Point(Math.Max(Screen.FromPoint(location).WorkingArea.Left, left), location.Y);
             services.Settings.IsCompact = compact;
             TopMost = compact;
             Rebuild();
-        }
-
-        private static Size SizeFor(bool compact)
-        {
-            var size = compact ? CompactPage.WindowSize : new Size(WindowWidth, WindowHeight);
-            return new Size(Theme.Px(size.Width), Theme.Px(size.Height));
         }
 
         private void Rebuild()
@@ -196,12 +193,11 @@ namespace MonitorKontrol.UI.Windows
             SuspendLayout();
             foreach (var control in Controls.Cast<Control>().ToList()) control.Dispose();
             BackColor = services.Settings.IsCompact ? Theme.Colors.BrightnessRest : Theme.Colors.Window;
-            ClientSize = SizeFor(services.Settings.IsCompact);
+            if (services.Settings.IsCompact) BuildCompact();
+            else BuildFull();
             Location = FindSavedLocation() is Point saved
                 ? WindowPlacement.KeepInside(area, Size, saved)
                 : WindowPlacement.InCorner(area, Size, Theme.Px(ScreenMargin));
-            if (services.Settings.IsCompact) BuildCompact();
-            else BuildFull();
             ApplyBorder();
             ResumeLayout();
             firstFocus.Focus();
@@ -210,7 +206,7 @@ namespace MonitorKontrol.UI.Windows
         /// <summary>The scale of the screen, or less on small screens so that nothing ends up off screen.</summary>
         private float FindScale(Rectangle workArea)
         {
-            return Math.Min(DisplayScaling.GetScale(screenPoint), workArea.Height / (float)(WindowHeight + 2 * ScreenMargin));
+            return Math.Min(DisplayScaling.GetScale(screenPoint), workArea.Height / (float)(MaximumHeight + 2 * ScreenMargin));
         }
 
         private Point? FindSavedLocation()
@@ -227,6 +223,7 @@ namespace MonitorKontrol.UI.Windows
         private void BuildCompact()
         {
             undo = null;
+            ClientSize = new Size(Theme.Px(CompactPage.WindowSize.Width), Theme.Px(CompactPage.WindowSize.Height));
             var page = new CompactPage(controller, editor);
             page.Bar.ExpandClicked += () => SetCompact(false);
             page.Bar.CloseClicked += CloseByUser;
@@ -292,7 +289,14 @@ namespace MonitorKontrol.UI.Windows
             tabs.Selected += SelectPage;
             Controls.Add(tabs);
 
-            foreach (var page in pages) Controls.Add(page);
+            // One height for all tabs, so the window doesn't jump when the user picks another one.
+            int height = Math.Max(Theme.Px(MinimumHeight), pages.Max(page => page.ContentBottom) + Theme.Px(BottomPadding));
+            ClientSize = new Size(Theme.Px(WindowWidth), height);
+            foreach (var page in pages)
+            {
+                page.Height = height - page.Top - Theme.Px(BorderSpace);
+                Controls.Add(page);
+            }
             ShowPage(index);
         }
 

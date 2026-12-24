@@ -13,7 +13,7 @@ namespace MonitorKontrol.UI.Pages
     internal sealed class SettingsPage : Page
     {
         private const int ReportLeft = 134;
-        private const int ReportHeight = 36;
+        private const int ReportHeight = 34;
 
         private static readonly IDictionary<ThemeChoice, LocalizedText> themeNames = new Dictionary<ThemeChoice, LocalizedText>
         {
@@ -40,8 +40,8 @@ namespace MonitorKontrol.UI.Pages
 
             var autoStart = new ToggleSwitch(Texts.StartWithWindows, services.AutoStart.IsEnabled);
             autoStart.Toggled += isOn => services.AutoStart.IsEnabled = isOn;
-            Add(autoStart, ContentLeft, NextTop, ContentWidth, 40);
-            NextTop += 48;
+            Add(autoStart, ContentLeft, NextTop, ContentWidth, 36);
+            NextTop += 44;
 
             var report = new FlatButton { Text = Texts.CopyReport };
             report.Click += (sender, e) => CopyReport(report);
