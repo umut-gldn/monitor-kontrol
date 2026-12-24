@@ -66,6 +66,9 @@ namespace MonitorKontrol.Services
             "Another program is using these keys.");
         public static readonly LocalizedText Language = new LocalizedText("Dil", "Language");
         public static readonly LocalizedText StartWithWindows = new LocalizedText("Windows açılınca başlat", "Start with Windows");
+        public static readonly LocalizedText StartIsBlocked = new LocalizedText(
+            "Windows'un Başlangıç ayarından aç",
+            "Turn it on in Windows' Startup settings");
         public static readonly LocalizedText Version = new LocalizedText("Sürüm {0}", "Version {0}");
         public static readonly LocalizedText CopyReport = new LocalizedText("Raporu kopyala", "Copy report");
         public static readonly LocalizedText ReadingReport = new LocalizedText("Okunuyor…", "Reading…");

@@ -39,7 +39,7 @@ namespace MonitorKontrol.UI.Pages
             AddPicker(new FieldPicker(Texts.Theme, themeNames[settings.Theme], ThemeOptions));
 
             var autoStart = new ToggleSwitch(Texts.StartWithWindows, services.AutoStart.IsEnabled);
-            autoStart.Toggled += isOn => services.AutoStart.IsEnabled = isOn;
+            autoStart.Toggled += isOn => ChangeAutoStart(autoStart, isOn);
             Add(autoStart, ContentLeft, NextTop, ContentWidth, 36);
             NextTop += 44;
 
@@ -55,6 +55,13 @@ namespace MonitorKontrol.UI.Pages
         public override void RefreshValues()
         {
             presets.Text = PresetValues();
+        }
+
+        private void ChangeAutoStart(ToggleSwitch toggle, bool isOn)
+        {
+            services.AutoStart.IsEnabled = isOn;
+            toggle.IsOn = services.AutoStart.IsEnabled;
+            toggle.Text = toggle.IsOn == isOn ? Texts.StartWithWindows : Texts.StartIsBlocked;
         }
 
         private string PresetValues()

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For the Microsoft Store. build.ps1 fills in the version. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <!-- Given by Partner Center: do not change. -->
+  <Identity
+    Name="UmutGlden.MonitorControlLite"
+    Publisher="CN=73814DF9-0C2E-4ABF-B9B6-A38DCE8CC1A5"
+    Version="0.0.0.0"
+    ProcessorArchitecture="neutral" />
+
+  <Properties>
+    <DisplayName>Monitor Control Lite</DisplayName>
+    <PublisherDisplayName>Umut Gülden</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="tr-TR" />
+  </Resources>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="App" Executable="MonitorKontrol.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Monitor Control Lite"
+        Description="Change your monitor's brightness, contrast, volume and input from Windows."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Off until the user turns on "Start with Windows". The TaskId is also in StoreAutoStart.cs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="MonitorKontrol.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="MonitorKontrol" Enabled="false" DisplayName="Monitor Control Lite" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

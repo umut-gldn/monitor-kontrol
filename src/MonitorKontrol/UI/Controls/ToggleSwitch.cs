@@ -23,6 +23,16 @@ namespace MonitorKontrol.UI.Controls
 
         public event Action<bool> Toggled = delegate { };
 
+        public bool IsOn
+        {
+            get { return isOn; }
+            set
+            {
+                isOn = value;
+                Invalidate();
+            }
+        }
+
         protected override void Draw(Graphics graphics)
         {
             TextRenderer.DrawText(graphics, Text, Font, Body, TextColor, LeftText);
@@ -46,9 +56,8 @@ namespace MonitorKontrol.UI.Controls
 
         protected override void OnActivated()
         {
-            isOn = !isOn;
-            Invalidate();
-            Toggled(isOn);
+            IsOn = !IsOn;
+            Toggled(IsOn);
         }
 
         private Color OnColor()
