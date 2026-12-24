@@ -50,8 +50,9 @@ Sözümüze güvenmen gerekmiyor, hepsini kendin kontrol edebilirsin:
 
 ## Gerekenler
 
-- Windows 10 sürüm 1607 veya üstü
-- DDC/CI destekleyen ve doğrudan ekran kartına bağlı harici bir monitör. Program laptopun kendi ekranında çalışmaz. Çoğu monitör destekler ama bazılarında kendi menüsünden kapalı gelir.
+- Windows 10 sürüm 1607 veya üstü. Mac ve Linux'ta çalışmaz.
+- DDC/CI destekleyen ve doğrudan ekran kartına bağlı harici bir monitör. Çoğu monitör destekler ama bazılarında kendi menüsünden kapalı gelir.
+- Laptopun kendi ekranında çalışmaz.
 
 Program yalnızca monitörünün desteklediğini bildirdiği ayarları gösterir.
 

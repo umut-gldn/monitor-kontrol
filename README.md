@@ -50,8 +50,9 @@ You shouldn't have to take our word for it:
 
 ## Requirements
 
-- Windows 10 version 1607 or later
-- An external monitor that supports DDC/CI, connected directly to the graphics card. The app doesn't work with a laptop's own screen. Most monitors do, but some have it turned off in their own menu.
+- Windows 10 version 1607 or later. It doesn't work on Mac or Linux.
+- An external monitor that supports DDC/CI, connected directly to the graphics card. Most monitors do, but some have it turned off in their own menu.
+- It doesn't work with a laptop's own screen.
 
 The app shows only the settings your monitor says it supports.
 
