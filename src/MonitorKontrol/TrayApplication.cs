@@ -15,7 +15,7 @@ namespace MonitorKontrol
     /// <summary>Creates the parts of the app and connects them. Runs until the user picks Exit in the tray menu.</summary>
     internal sealed class TrayApplication : ApplicationContext
     {
-        private const int ShortcutSteps = 10;
+        private const int ShortcutSteps = 20; // 5 at a time on a monitor that goes to 100, like the - and + buttons
         private const int DefaultMaximum = 100; // while no monitor is connected
 
         private readonly AppSettings settings = new AppSettings(new RegistrySettingsStore());
