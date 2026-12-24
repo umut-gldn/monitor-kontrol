@@ -1,0 +1,80 @@
+# Monitör Kontrol
+
+[English](README.md)
+
+[![Build](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml/badge.svg)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
+
+Monitörünün parlaklığını, kontrastını, sesini, girişini ve renklerini monitörün tuşlarına uzanmadan Windows'tan değiştir.
+
+<img src="docs/screenshot.tr.png" alt="Monitör Kontrol" width="340">
+
+- Tek küçük `.exe`, kurulum yok
+- **Ctrl+Alt+PgUp / PgDn** ile her programın içindeyken parlaklık değişir (başka tuşlar da seçebilirsin)
+- Gece, Akşam ve Gündüz parlaklığı tek tıkla, değerlerini sen seçersin
+- Her değişiklik geri alınabilir, kaydırıcılar yanlışlıkla oynamaz
+- Açık ve koyu tema
+- Farklı ölçekli birden fazla monitör
+- Türkçe ve İngilizce
+- Veri toplamaz, internete bağlanmaz
+
+## İndir
+
+[Sürümler sayfasından](https://github.com/umut-gldn/monitor-kontrol/releases) `MonitorKontrol.exe`'yi indirip aç. Bu bir beta: şimdiye kadar tek bir gerçek monitörde denendi, seninkinde nasıl çalıştığını [bize yaz](https://github.com/umut-gldn/monitor-kontrol/issues).
+
+Program henüz imzalı değil, bu yüzden Windows ilk açılışta bilinmeyen yayıncı uyarısı verebilir.
+
+## Güvenli mi?
+
+Sözümüze güvenmen gerekmiyor, hepsini kendin kontrol edebilirsin:
+
+| Neye bakmalı | Nerede |
+|---|---|
+| Kodu açık mı | Bu depoda, MIT lisansıyla |
+| İndirdiğin dosya bu koddan mı çıktı | Her sürümü GitHub derler ve [doğrulayabileceğin bir kanıt imzalar](SECURITY.md#indirdiğin-dosyayı-kontrol-et) |
+| İnternete bağlanıyor, yönetici izni istiyor ya da başkasının kodunu içeriyor mu | Hayır. [Testler](tests/MonitorKontrol.Tests/PrivacyTests.cs) her derlemede kontrol eder |
+| Kod güvenlik açıklarına karşı taranıyor mu | Her değişiklikte ve her hafta, CodeQL ile |
+| Ne saklıyor | Yalnızca ayarlarını ve bir kayıt dosyasını, [kendi bilgisayarında](PRIVACY.md) |
+
+**Kaldırmak için:** programda **Windows açılınca başlat**'ı kapat, saatin yanındaki simgeden **Çıkış**'a bas ve `.exe`'yi sil. Ayarlarını ve kaydı da silmek istersen `%LOCALAPPDATA%\MonitorKontrol` klasörünü ve `HKEY_CURRENT_USER\Software\MonitorKontrol` kayıt anahtarını sil.
+
+## Gerekenler
+
+- Windows 10 sürüm 1607 veya üstü
+- DDC/CI destekleyen ve doğrudan ekran kartına bağlı bir monitör. Çoğu monitör destekler ama bazılarında kendi menüsünden kapalı gelir.
+
+Program yalnızca monitörünün desteklediğini bildirdiği ayarları gösterir.
+
+## Çalışmıyorsa
+
+Program monitörün cevap vermediğini söylüyorsa:
+
+1. Monitörün kendi menüsünden DDC/CI'ı aç.
+2. Kabloyu dock ya da çevirici kullanmadan doğrudan ekran kartına tak.
+3. Üreticinin monitör programını kapat.
+
+Düzelmezse **Ayarlar → Raporu kopyala**'ya bas ve metni yeni bir issue'ya yapıştır. Raporda monitörünün modeli, desteklediği ayarlar, Windows sürümün ve programın kaydı bulunur.
+
+## Nasıl çalışıyor
+
+Program, Windows'un monitör ayar arayüzünü kullanarak ekran kablosu üzerinden DDC/CI komutları gönderir.
+
+| Klasör | Görevi |
+|---|---|
+| `Monitors` | Monitörle konuşur. DDC/CI, `IMonitor` arayüzünün arkasındadır; testler sahte monitör kullanır |
+| `Services` | Ayarlar, kısayol, kayıt, rapor ve arka plan işleri |
+| `UI` | Pencere, sekmeler ve kontroller. Monitöre doğrudan dokunmaz |
+
+Monitörler komut başına yaklaşık 50 ms ister. Bu yüzden `MonitorController` işi arka plan kuyruğuna verir ve pencere hiç beklemez. Yeni bir ayar eklemek için `FeatureCatalog`'a yazman yeterli.
+
+## Derleme
+
+Windows'ta [.NET SDK](https://dotnet.microsoft.com/download) gerekir.
+
+```
+dotnet build -c Release
+dotnet test
+```
+
+## Lisans
+
+[MIT](LICENSE)

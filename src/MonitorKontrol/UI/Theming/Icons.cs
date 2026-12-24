@@ -1,0 +1,61 @@
+using System.Drawing;
+
+namespace MonitorKontrol.UI.Theming
+{
+    internal delegate void IconPainter(Graphics graphics, Color color, PointF origin);
+
+    /// <summary>The design's icons. Each fits in a square of <see cref="Size"/> units.</summary>
+    internal static class Icons
+    {
+        public const int Size = 12;
+
+        private const float Thickness = 1.5f;
+
+        public static void Close(Graphics graphics, Color color, PointF origin)
+        {
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(1.5f, 1.5f), new PointF(10.5f, 10.5f));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(10.5f, 1.5f), new PointF(1.5f, 10.5f));
+        }
+
+        public static void Minus(Graphics graphics, Color color, PointF origin)
+        {
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(1.5f, 6), new PointF(10.5f, 6));
+        }
+
+        public static void Plus(Graphics graphics, Color color, PointF origin)
+        {
+            Minus(graphics, color, origin);
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(6, 1.5f), new PointF(6, 10.5f));
+        }
+
+        public static void Chevron(Graphics graphics, Color color, PointF origin)
+        {
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(2, 4), new PointF(6, 8), new PointF(10, 4));
+        }
+
+        public static void Tick(Graphics graphics, Color color, PointF origin)
+        {
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(1.5f, 6.5f), new PointF(4.5f, 9.5f), new PointF(10.5f, 2.5f));
+        }
+
+        public static void Undo(Graphics graphics, Color color, PointF origin)
+        {
+            float unit = Theme.Scale;
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(4.5f, 1.5f), new PointF(1.5f, 4.5f), new PointF(4.5f, 7.5f));
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(1.5f, 4.5f), new PointF(7.5f, 4.5f));
+            using (var pen = Shapes.CreatePen(color, Thickness))
+                graphics.DrawArc(pen, origin.X + 4.5f * unit, origin.Y + 4.5f * unit, 6 * unit, 6 * unit, -90, 180);
+            Shapes.Lines(graphics, color, origin, Thickness, new PointF(7.5f, 10.5f), new PointF(4.5f, 10.5f));
+        }
+
+        /// <summary>A larger icon: 20 units wide.</summary>
+        public static void Warning(Graphics graphics, Color color, PointF origin)
+        {
+            float unit = Theme.Scale;
+            using (var pen = Shapes.CreatePen(color, Thickness))
+                graphics.DrawEllipse(pen, origin.X + 1.5f * unit, origin.Y + 1.5f * unit, 17 * unit, 17 * unit);
+            Shapes.Lines(graphics, color, origin, 1.8f, new PointF(10, 5.8f), new PointF(10, 10.8f));
+            using (var brush = new SolidBrush(color)) graphics.FillEllipse(brush, origin.X + 9 * unit, origin.Y + 13.1f * unit, 2 * unit, 2 * unit);
+        }
+    }
+}

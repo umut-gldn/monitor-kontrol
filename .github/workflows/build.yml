@@ -1,0 +1,75 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Publish
+        run: dotnet build src/MonitorKontrol -c Release -o publish
+
+      # Unit tests cannot catch an app that closes as soon as it starts, so start it for real.
+      - name: Start the app
+        shell: pwsh
+        run: |
+          $app = Start-Process publish/MonitorKontrol.exe -PassThru
+          Start-Sleep -Seconds 10
+          $log = Get-Content "$env:LOCALAPPDATA/MonitorKontrol/log.txt"
+          $log
+          if ($app.HasExited) { throw "The app closed by itself." }
+          if ($log -match "Stopped by an error|Window error|Could not read monitors|Background job failed") { throw "The log has errors." }
+          Stop-Process $app
+
+      - name: Calculate the checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash publish/MonitorKontrol.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  MonitorKontrol.exe" | Set-Content publish/SHA256SUMS.txt
+
+      # Signed proof that this exact file was built here, from this source code.
+      - name: Attest where the file was built
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: publish/MonitorKontrol.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonitorKontrol
+          path: |
+            publish/MonitorKontrol.exe
+            publish/SHA256SUMS.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MonitorKontrol
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" MonitorKontrol.exe SHA256SUMS.txt --prerelease --generate-notes

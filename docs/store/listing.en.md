@@ -1,0 +1,35 @@
+# Microsoft Store listing: English
+
+**Name**
+Monitor Control
+
+**Short description**
+Change your monitor's brightness, contrast, volume and input from Windows, without reaching for its buttons.
+
+**Description**
+Tired of feeling for the tiny buttons behind your monitor? Monitor Control puts its settings in a small window on your desktop.
+
+Drag a slider to change brightness, contrast or volume. Switch between day, evening and night brightness in one click. Or press a shortcut and keep your eyes on your game, film or work.
+
+You need an external monitor that supports DDC/CI, connected directly to your graphics card. Most monitors do, but some have it turned off in their own menu. The app shows only the settings your monitor supports. It doesn't work with built-in laptop screens.
+
+Monitor Control is free and open source. It has no ads or accounts, and it never goes online.
+
+**Features**
+- Brightness, contrast and monitor volume sliders
+- Night, evening and day brightness in one click, with the levels you choose
+- Undo for every change
+- Light and dark theme
+- Keyboard shortcut that works in any program
+- Input, color temperature, sharpness and RGB, if your monitor supports them
+- Several monitors
+- English and Turkish
+
+**Search terms**
+monitor brightness, brightness, ddc/ci, external monitor, contrast, display settings, dim screen
+
+**Notes for certification**
+This app controls external monitors through the Windows monitor configuration API (dxva2.dll). Without an external DDC/CI monitor, for example in a virtual machine, it shows "Your monitor isn't responding". That is expected. The Settings tab still works.
+
+**Why the app needs runFullTrust**
+It is a .NET Framework desktop app. It uses the Win32 monitor configuration API and a system-wide keyboard shortcut.

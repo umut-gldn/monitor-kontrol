@@ -1,0 +1,80 @@
+# Monitor Control
+
+[Türkçe](README.tr.md)
+
+[![Build](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml/badge.svg)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
+
+Change your monitor's brightness, contrast, volume, input and colors from Windows, without reaching for the buttons on the monitor.
+
+<img src="docs/screenshot.png" alt="Monitor Control" width="340">
+
+- One small `.exe`, nothing to install
+- **Ctrl+Alt+PgUp / PgDn** changes the brightness from any program (you can pick other keys)
+- Night, Evening and Day brightness in one click, with the levels you choose
+- Undo for every change, and sliders that don't move by accident
+- Light and dark theme
+- Several monitors, with different display scaling
+- English and Turkish
+- Collects nothing and never goes online
+
+## Download
+
+Get `MonitorKontrol.exe` from the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases) and open it. This is a beta: it has been tested on one real monitor so far, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
+
+The app isn't code-signed yet, so Windows may warn about an unknown publisher the first time.
+
+## Is it safe?
+
+You shouldn't have to take our word for it:
+
+| What to check | Where |
+|---|---|
+| The code is open | This repository, under the MIT license |
+| The download comes from this code | GitHub builds every release and [signs a proof you can verify](SECURITY.md#check-a-download) |
+| It never goes online, asks for administrator rights or includes third-party code | [Tests](tests/MonitorKontrol.Tests/PrivacyTests.cs) check this in every build |
+| The code is scanned for security problems | On every change and every week, with CodeQL |
+| What it stores | Only your settings and a log, [on your own computer](PRIVACY.md) |
+
+**To remove it:** turn off **Start with Windows** in the app, choose **Exit** from the icon next to the clock, and delete the `.exe`. To remove your settings and the log too, delete the `%LOCALAPPDATA%\MonitorKontrol` folder and the `HKEY_CURRENT_USER\Software\MonitorKontrol` registry key.
+
+## Requirements
+
+- Windows 10 version 1607 or later
+- A monitor that supports DDC/CI, connected directly to the graphics card. Most monitors do, but some have it turned off in their own menu.
+
+The app shows only the settings your monitor says it supports.
+
+## Something isn't working
+
+If the app says your monitor isn't responding:
+
+1. Turn on DDC/CI in the monitor's own menu.
+2. Connect the cable straight to the graphics card, without a dock or adapter.
+3. Close the manufacturer's monitor software.
+
+If that doesn't help, choose **Settings → Copy report** and paste the report into a new issue. It contains your monitor's model and supported settings, your Windows version and the app's log.
+
+## How it works
+
+The app sends DDC/CI commands over the display cable, through the Windows monitor configuration API.
+
+| Folder | What it does |
+|---|---|
+| `Monitors` | Talks to monitors. `IMonitor` hides DDC/CI, so tests use simulated monitors |
+| `Services` | Settings, shortcut, log, report and background work |
+| `UI` | Window, tabs and controls. Never talks to a monitor directly |
+
+Monitors take about 50 ms per command, so `MonitorController` sends the work to a background queue and the window never waits. To support another setting, add it to `FeatureCatalog`.
+
+## Build
+
+You need the [.NET SDK](https://dotnet.microsoft.com/download) on Windows.
+
+```
+dotnet build -c Release
+dotnet test
+```
+
+## License
+
+[MIT](LICENSE)

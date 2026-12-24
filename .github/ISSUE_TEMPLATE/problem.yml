@@ -1,0 +1,16 @@
+name: Something isn't working / Bir şey çalışmıyor
+description: Tell us what happened. / Ne olduğunu anlat.
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / Ne oldu?
+      description: What did you do, and what did you expect? / Ne yaptın, ne olmasını bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report / Rapor
+      description: In the app, choose Settings → Copy report, then paste it here. / Programda Ayarlar → Raporu kopyala'ya bas ve buraya yapıştır.
+      render: text
