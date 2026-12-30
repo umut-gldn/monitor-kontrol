@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none;cu
 .btn:focus-visible,.btn.is-f,.split:has(.l1 .d1:focus-visible) .l2 .d1,.split:has(.l1 .d0:focus-visible) .l2 .d0{outline:3px solid var(--tx);outline-offset:4px;border-radius:14px}
 .tb:focus-visible,.tb.is-f,.split:has(.l1 .t1:focus-visible) .l2 .t1,.split:has(.l1 .t2:focus-visible) .l2 .t2{outline:3px solid var(--tx);outline-offset:0;border-radius:24px}
 .lk.is-h{text-decoration-thickness:3px}.lk.is-f{outline:3px solid var(--tx);outline-offset:3px;border-radius:6px}
-.meta{margin-top:18px;font-size:18px;line-height:26px}
+.meta{margin-top:18px;font-size:18px;line-height:26px}.meta a{white-space:nowrap}
 .d0{display:none}.phone .d0{display:inline-flex}
 .phone .d1,.btn.o{background:none;color:var(--tx);box-shadow:inset 0 0 0 2px var(--tx)}
 .phone .d1:hover,.btn.o.is-h,.phone .split:has(.l1 .d1:hover) .l2 .d1{background:none;box-shadow:inset 0 0 0 4px var(--tx)}

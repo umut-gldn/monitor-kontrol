@@ -34,7 +34,7 @@ Or compare the file's checksum with `SHA256SUMS.txt` on the release page, in Pow
 Get-FileHash MonitorKontrol.exe
 ```
 
-The app isn't code-signed yet, so Windows may warn about an unknown publisher the first time you open it.
+The `.exe` isn't code-signed yet, so Windows may warn about an unknown publisher the first time you open it. Microsoft signs the Microsoft Store version.
 
 ---
 
@@ -72,4 +72,4 @@ Ya da PowerShell'de dosyanın özetini sürüm sayfasındaki `SHA256SUMS.txt` il
 Get-FileHash MonitorKontrol.exe
 ```
 
-Program henüz imzalı değil, bu yüzden Windows ilk açılışta bilinmeyen yayıncı uyarısı verebilir.
+`.exe` henüz imzalı değil, bu yüzden Windows ilk açılışta bilinmeyen yayıncı uyarısı verebilir. Microsoft Store sürümünü Microsoft imzalar.

@@ -6,7 +6,7 @@
 
 Change your monitor's brightness, contrast, volume, input and colors from Windows, without reaching for the buttons on the monitor.
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-FFB800?style=for-the-badge)](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)
+[![Get it from Microsoft Store](https://img.shields.io/badge/Get_it_from_Microsoft_Store-FFB800?style=for-the-badge)](https://apps.microsoft.com/detail/9P0BBQ8W2LBB)
 
 [![Version](https://img.shields.io/github/v/release/umut-gldn/monitor-kontrol?label=version&color=3A3F48&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/umut-gldn/monitor-kontrol/build.yml?branch=main&label=tests&style=flat-square&labelColor=23262C)](https://github.com/umut-gldn/monitor-kontrol/actions/workflows/build.yml)
@@ -18,7 +18,7 @@ Change your monitor's brightness, contrast, volume, input and colors from Window
 
 </div>
 
-- One small `.exe`, nothing to install
+- In the Microsoft Store, or as one small `.exe` with nothing to install
 - **Ctrl+Alt+PgUp / PgDn** changes the brightness from any program (you can pick other keys)
 - Night, Evening and Day brightness in one click, with the levels you choose
 - Undo for every change, and sliders that don't move by accident
@@ -30,9 +30,10 @@ Change your monitor's brightness, contrast, volume, input and colors from Window
 
 ## Download
 
-Download [MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe) and open it. There is nothing to install. Older versions are on the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases). This is a beta: so far it has been used with a Gigabyte G25F2, an ASUS VG247Q1A and a Lenovo R25i-30, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9P0BBQ8W2LBB)**, where it is called Monitor Control Lite. Windows installs it and keeps it up to date.
+- **[MonitorKontrol.exe](https://github.com/umut-gldn/monitor-kontrol/releases/latest/download/MonitorKontrol.exe)**, if you don't want to install anything. Download it and open it. It isn't code-signed yet, so Windows may warn about an unknown publisher the first time.
 
-The app isn't code-signed yet, so Windows may warn about an unknown publisher the first time.
+Older versions are on the [releases page](https://github.com/umut-gldn/monitor-kontrol/releases). This is a beta: so far it has been used with a Gigabyte G25F2, an ASUS VG247Q1A and a Lenovo R25i-30, so [tell us](https://github.com/umut-gldn/monitor-kontrol/issues) how it does on yours.
 
 ## Is it safe?
 
@@ -41,10 +42,12 @@ You shouldn't have to take our word for it:
 | What to check | Where |
 |---|---|
 | The code is open | This repository, under the MIT license |
-| The download comes from this code | GitHub builds every release and [signs a proof you can verify](SECURITY.md#check-a-download) |
+| The `.exe` comes from this code | GitHub builds every release and [signs a proof you can verify](SECURITY.md#check-a-download) |
 | It never goes online, asks for administrator rights or includes third-party code | [Tests](tests/MonitorKontrol.Tests/PrivacyTests.cs) check this in every build |
 | The code is scanned for security problems | On every change and every week, with CodeQL |
 | What it stores | Only your settings and a log, [on your own computer](PRIVACY.md) |
+
+The Microsoft Store version updates and uninstalls like any other Store app. For the `.exe`:
 
 **To update it:** choose **Exit** from the icon next to the clock, then open the newly downloaded file. Your settings stay.
 
@@ -52,7 +55,7 @@ You shouldn't have to take our word for it:
 
 ## Requirements
 
-- Windows 10 version 1607 or later. It doesn't work on Mac or Linux.
+- Windows 10 version 1607 or later, or 1809 for the Microsoft Store version. It doesn't work on Mac or Linux.
 - An external monitor that supports DDC/CI, connected directly to the graphics card. Most monitors do, but some have it turned off in their own menu.
 - It doesn't work with a laptop's own screen.
 
