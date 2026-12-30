@@ -54,6 +54,7 @@ namespace MonitorKontrol.UI.Windows
         {
             this.anchor = anchor;
             ShowNextTo(owner, anchor, Build());
+            FocusSwitch();
         }
 
         /// <returns>The size needed, in pixels.</returns>
@@ -92,6 +93,12 @@ namespace MonitorKontrol.UI.Windows
             Bounds = AreaNextTo(anchor, size);
             ApplyBorder();
             ResumeLayout();
+            FocusSwitch();
+        }
+
+        // Rather than the first time, which would look as if it was being changed.
+        private void FocusSwitch()
+        {
             Controls.OfType<ToggleSwitch>().Single().Focus();
         }
 
@@ -120,16 +127,14 @@ namespace MonitorKontrol.UI.Windows
 
         private void AddTime(BrightnessPreset preset, Rectangle area)
         {
-            TimePicker picker = null;
-            picker = new TimePicker(string.Format(Texts.TimeOf, preset.Name), () => settings.GetTime(preset), chosen =>
+            var field = new TimeField(string.Format(Texts.TimeOf, preset.Name), settings.GetTime(preset));
+            field.Place(area, Point.Empty);
+            field.TimeChanged += time =>
             {
-                settings.SetTime(preset, chosen);
-                picker.Text = chosen.ToString(TimePicker.TimeFormat);
+                settings.SetTime(preset, time);
                 ScheduleChanged();
-            });
-            picker.Text = settings.GetTime(preset).ToString(TimePicker.TimeFormat);
-            picker.Place(area, Point.Empty);
-            Controls.Add(picker);
+            };
+            Controls.Add(field);
         }
 
         private int AddReminder(int top)

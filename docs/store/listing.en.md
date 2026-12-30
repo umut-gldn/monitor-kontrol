@@ -33,9 +33,8 @@ Monitor Control Lite is free and open source. It has no ads or accounts, and it 
 - Brightness for several monitors at once
 - English and Turkish
 
-**What's new in this version (3.3.0)**
-Night, evening and day brightness can now come on by themselves at the times you choose. Turn it on under Settings, Brightness presets.
-With several monitors, one switch lets you change the brightness on all of them at once.
+**What's new in this version (3.3.1)**
+The times for night, evening and day brightness are now typed in, so you can choose any minute, not only half hours.
 
 **Search terms**
 monitor brightness, brightness, ddc/ci, external monitor, contrast, display settings, dim screen

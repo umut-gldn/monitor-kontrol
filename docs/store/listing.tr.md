@@ -33,9 +33,8 @@ Monitor Control Lite ücretsiz ve açık kaynaktır. Reklam ve hesap yoktur, int
 - Birden fazla monitörün parlaklığını birlikte değiştirme
 - Türkçe ve İngilizce
 
-**Bu sürümdeki yenilikler (3.3.0)**
-Gece, akşam ve gündüz parlaklığı artık seçtiğin saatlerde kendiliğinden gelebilir. Ayarlar, Hazır parlaklıklar'dan açılır.
-Birden fazla monitörün varsa tek düğmeyle hepsinin parlaklığını birlikte değiştirebilirsin.
+**Bu sürümdeki yenilikler (3.3.1)**
+Gece, akşam ve gündüz saatleri artık yazılarak giriliyor. Yalnızca yarım saatleri değil, istediğin dakikayı seçebilirsin.
 
 **Arama terimleri**
 monitör parlaklığı, parlaklık ayarı, ekran parlaklığı, ddc/ci, harici monitör, kontrast, monitör ayarı

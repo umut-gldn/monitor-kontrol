@@ -5,7 +5,7 @@ using MonitorKontrol.UI.Theming;
 
 namespace MonitorKontrol.UI.Windows
 {
-    /// <summary>A small window over the main one. Closes on Escape or a click elsewhere. A popup can open another one.</summary>
+    /// <summary>A small window over the main one. Closes on Escape or a click elsewhere.</summary>
     internal abstract class Popup : RoundedForm
     {
         private const int ToolWindowStyle = 0x00000080;
@@ -72,16 +72,7 @@ namespace MonitorKontrol.UI.Windows
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
-            if (isClosing || OwnedForms.Length > 0) return;
-            var parent = Owner as Popup;
-            Close();
-            parent?.BeginInvoke(new Action(parent.CloseUnlessInUse)); // when Windows has activated what was clicked
-        }
-
-        // The click that closed the popup opened by this one can be on this one, or outside both.
-        private void CloseUnlessInUse()
-        {
-            if (!isClosing && !IsDisposed && ActiveForm != this) Close();
+            if (!isClosing) Close();
         }
     }
 }

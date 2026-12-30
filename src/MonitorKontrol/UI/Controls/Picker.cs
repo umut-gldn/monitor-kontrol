@@ -21,6 +21,7 @@ namespace MonitorKontrol.UI.Controls
         private readonly PopupOpener openPopup;
         private int closedAtTick = Environment.TickCount - ClosingClickMs;
         private bool isClosingClick;
+        private bool isOpen;
 
         protected Picker(Func<IEnumerable<PickerOption>> loadOptions) : this((anchor, owner) =>
         {
@@ -37,12 +38,10 @@ namespace MonitorKontrol.UI.Controls
             AccessibleRole = AccessibleRole.ComboBox;
         }
 
-        protected bool IsOpen { get; private set; }
-
         protected override void Draw(Graphics graphics)
         {
             Shapes.FillRounded(graphics, SurfaceColor, Body, Theme.Px(CornerRadius));
-            if (ShowsFocus || IsOpen) Shapes.FocusRing(graphics, Body, Theme.Px(CornerRadius));
+            if (ShowsFocus || isOpen) Shapes.FocusRing(graphics, Body, Theme.Px(CornerRadius));
             float size = Icons.Size * Theme.Scale;
             Icons.Chevron(graphics, Enabled ? Theme.Colors.SecondaryText : Theme.Colors.Disabled,
                 new PointF(Body.Right - Theme.Px(SidePadding) - size, Body.Top + (Body.Height - size) / 2));
@@ -64,12 +63,12 @@ namespace MonitorKontrol.UI.Controls
         protected override void OnActivated()
         {
             if (isClosingClick) return;
-            IsOpen = true;
+            isOpen = true;
             Invalidate();
             openPopup(ScreenArea, FindForm()).FormClosed += (sender, e) =>
             {
                 closedAtTick = Environment.TickCount;
-                IsOpen = false;
+                isOpen = false;
                 Invalidate();
             };
         }
